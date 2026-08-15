@@ -54,11 +54,7 @@ setTimeout(function () {
 // LOAD PROPERTIES FROM API
 // ==========================================
 
-const BACKEND_URL =
-    "https://real-estate-web-app-gniq.onrender.com/";
-
-const API_URL =
-    `${BACKEND_URL}/properties`;
+const API_URL = "https://real-estate-web-app-gniq.onrender.com/";
 
 fetch(API_URL)
     .then(response => response.json())
