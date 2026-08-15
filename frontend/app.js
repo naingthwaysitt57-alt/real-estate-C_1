@@ -55,7 +55,7 @@ setTimeout(function () {
 // ==========================================
 
 const BACKEND_URL =
-    "http://127.0.0.1:8000";
+    "https://real-estate-web-app-gniq.onrender.com/";
 
 const API_URL =
     `${BACKEND_URL}/properties`;
