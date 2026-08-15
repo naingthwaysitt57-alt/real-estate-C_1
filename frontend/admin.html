@@ -485,11 +485,14 @@
    API
 ========================================== */
 
+const BACKEND_URL =
+    "http://127.0.0.1:8000";
+
 const ADMIN_API_URL =
-    "http://127.0.0.1:8000/admin/properties";
+    `${BACKEND_URL}/admin/properties`;
 
 const PROPERTY_API_URL =
-    "http://127.0.0.1:8000/properties";
+    `${BACKEND_URL}/properties`;
 
 
 /* ==========================================
@@ -2389,7 +2392,7 @@ async function loadPropertyMedia(
                             const deleteResponse =
                                 await fetch(
 
-                                    `http://127.0.0.1:8000/media/${item.id}`,
+                                    `${BACKEND_URL}/media/${item.id}`,
 
                                     {
                                         method:

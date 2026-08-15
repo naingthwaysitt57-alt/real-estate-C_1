@@ -54,7 +54,11 @@ setTimeout(function () {
 // LOAD PROPERTIES FROM API
 // ==========================================
 
-const API_URL = "http://127.0.0.1:8000/properties";
+const BACKEND_URL =
+    "http://127.0.0.1:8000";
+
+const API_URL =
+    `${BACKEND_URL}/properties`;
 
 fetch(API_URL)
     .then(response => response.json())

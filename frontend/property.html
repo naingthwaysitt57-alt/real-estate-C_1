@@ -446,8 +446,11 @@
 
 <script>
 
+    const BACKEND_URL =
+        "http://127.0.0.1:8000";
+
     const API_URL =
-        "http://127.0.0.1:8000/properties";
+        `${BACKEND_URL}/properties`;
 
 
     let currentMedia = [];
@@ -455,8 +458,6 @@
     let currentMediaIndex = 0;
 
     let detailMap = null;
-
-
     // ==========================================
     // GET PROPERTY ID FROM URL
     // ==========================================

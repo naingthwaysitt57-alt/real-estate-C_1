@@ -48,12 +48,23 @@ app = FastAPI(
 # CORS
 # =========================================================
 
+FRONTEND_URL = os.getenv(
+    "FRONTEND_URL",
+    "http://127.0.0.1:5500"
+)
+
+ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+]
+
+if FRONTEND_URL not in ALLOWED_ORIGINS:
+    ALLOWED_ORIGINS.append(FRONTEND_URL)
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -79,6 +90,10 @@ JWT_SECRET = os.getenv(
 
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_HOURS = 8
+BACKEND_URL = os.getenv(
+    "BACKEND_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
 UPLOAD_DIR = "uploads"
 
 
@@ -807,8 +822,8 @@ async def upload_property_photo(
 
     # URL that frontend can use
     photo_url = (
-        f"http://127.0.0.1:8000/uploads/{filename}"
-    )
+    f"{BACKEND_URL}/uploads/{filename}"
+)
 
     conn = get_connection()
     cursor = conn.cursor()
@@ -949,8 +964,8 @@ async def upload_property_media(
                 )
 
             media_url = (
-                f"http://127.0.0.1:8000/uploads/{filename}"
-            )
+    f"{BACKEND_URL}/uploads/{filename}"
+)
 
             cursor.execute(
                 """
