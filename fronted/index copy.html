@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Estate Web Map</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh;
+        }
+
+        .property-label {
+            background: white !important;
+            border: 1px solid #333 !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+            color: black !important;
+            font-weight: bold !important;
+            font-size: 12px !important;
+            padding: 2px 5px !important;
+        }
+
+        .property-label::before {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        // ==========================================
+        // 1. CREATE MAP
+        // ==========================================
+
+        const map = L.map("map").setView(
+            [22.0098, 96.4494],
+            17
+        );
+
+
+        // ==========================================
+        // 2. OPENSTREETMAP
+        // ==========================================
+
+        const osm = L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "© OpenStreetMap contributors"
+            }
+        );
+
+
+        // ==========================================
+        // 3. SATELLITE
+        // ==========================================
+
+        const satellite = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+                maxZoom: 19,
+                attribution: "Esri World Imagery"
+            }
+        );
+
+
+        // ==========================================
+        // 4. TERRAIN
+        // ==========================================
+
+        const terrain = L.tileLayer(
+            "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 17,
+                attribution: "OpenTopoMap"
+            }
+        );
+
+
+        // Default basemap
+        satellite.addTo(map);
+
+
+        // ==========================================
+        // 5. BASEMAP SWITCHER
+        // ==========================================
+
+        const baseMaps = {
+            "Satellite": satellite,
+            "OpenStreetMap": osm,
+            "Terrain": terrain
+        };
+
+        L.control.layers(baseMaps).addTo(map);
+
+
+        // ==========================================
+        // 6. LOAD PROPERTY GEOJSON
+        // ==========================================
+
+        fetch("properties.geojson")
+
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "GeoJSON file could not be loaded."
+                    );
+                }
+
+                return response.json();
+
+            })
+
+            .then(data => {
+
+                const propertyLayer = L.geoJSON(data, {
+
+                    // ==================================
+                    // POLYGON STYLE
+                    // ==================================
+
+                    style: function(feature) {
+
+                        return {
+                            color: "#00ff00",
+                            weight: 3,
+                            fillColor: "#00ff00",
+                            fillOpacity: 0.25
+                        };
+
+                    },
+
+
+                    // ==================================
+                    // LABEL + POPUP
+                    // ==================================
+
+                    onEachFeature: function(feature, layer) {
+
+                        const p = feature.properties || {};
+
+
+                        // Property ID label
+                        if (p.Property_ID) {
+
+                            layer.bindTooltip(
+                                p.Property_ID,
+                                {
+                                    permanent: true,
+                                    direction: "center",
+                                    className: "property-label",
+                                    opacity: 1
+                                }
+                            );
+
+                        }
+
+
+                        // Popup
+                        const popupContent = `
+
+                            <div style="
+                                min-width:230px;
+                                font-family:Arial;
+                            ">
+
+                                <h3 style="
+                                    margin-top:0;
+                                    margin-bottom:10px;
+                                ">
+                                    ${p.Title || "Property"}
+                                </h3>
+
+                                <b>Property ID:</b>
+                                ${p.Property_ID || "-"}
+                                <br>
+
+                                <b>Property Type:</b>
+                                ${p.Property_Type || "-"}
+                                <br>
+
+                                <b>Status:</b>
+                                ${p.Status || "-"}
+                                <br>
+
+                                <b>Price:</b>
+                                ${p.Price
+                                    ? Number(p.Price).toLocaleString()
+                                    : "-"
+                                } MMK
+                                <br>
+
+                                <b>Area:</b>
+                                ${p.Area_sqft || "-"} sq.ft
+                                <br>
+
+                                <b>Ward:</b>
+                                ${p.Ward || "-"}
+                                <br>
+
+                                <b>Address:</b>
+                                ${p.Address || "-"}
+                                <br>
+
+                                <b>Phone:</b>
+                                ${p.Phone || "-"}
+                                <br><br>
+
+                                <b>Description:</b>
+                                <br>
+
+                                ${p.Description || "-"}
+
+                            </div>
+
+                        `;
+
+                        layer.bindPopup(popupContent);
+
+                    }
+
+                }).addTo(map);
+
+
+                // ==================================
+                // 7. AUTO ZOOM
+                // ==================================
+
+                if (propertyLayer.getLayers().length > 0) {
+
+                    map.fitBounds(
+                        propertyLayer.getBounds(),
+                        {
+                            padding: [40, 40]
+                        }
+                    );
+
+                }
+
+
+                console.log(
+                    "Property data loaded successfully."
+                );
+
+            })
+
+
+            // ==========================================
+            // 8. ERROR
+            // ==========================================
+
+            .catch(error => {
+
+                console.error(
+                    "GeoJSON Error:",
+                    error
+                );
+
+            });
+
+    </script>
+
+</body>
+
+</html>

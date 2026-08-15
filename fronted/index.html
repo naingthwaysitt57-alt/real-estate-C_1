@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Real Estate Web Map</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+        }
+
+        #sidebar {
+            width: 320px;
+            height: 100%;
+            padding: 20px;
+            background: white;
+            overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        #sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        #sidebar label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        #sidebar input,
+        #sidebar select {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #sidebar button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #filterButton {
+            background: #222;
+            color: white;
+        }
+
+        #resetButton {
+            background: #e8e8e8;
+            color: #222;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+
+        .property-label {
+            background: white !important;
+            border: 1px solid #333 !important;
+            border-radius: 4px !important;
+            box-shadow: none !important;
+            color: black !important;
+            font-weight: bold !important;
+            font-size: 12px !important;
+            padding: 2px 5px !important;
+        }
+
+        .property-label::before {
+            display: none !important;
+        }
+
+        .divider {
+            margin: 22px 0 15px;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-header h3 {
+            margin: 0;
+        }
+
+        #resultCount {
+            background: #222;
+            color: white;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        #propertyList {
+            margin-top: 12px;
+        }
+
+        .property-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .property-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .property-card h4 {
+            margin: 0 0 8px 0;
+        }
+
+        .property-card .price {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .property-card p {
+            margin: 4px 0;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .status-available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-reserved {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .status-sold {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .property-popup {
+            width: 300px;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .property-popup h3 {
+            margin: 10px 0 6px 0;
+            font-size: 19px;
+            line-height: 1.3;
+        }
+
+        .property-id {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .property-price {
+            font-size: 21px;
+            font-weight: bold;
+            color: #166534;
+            margin-bottom: 10px;
+        }
+
+        .property-size-box {
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .property-size-label {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 3px;
+        }
+
+        .property-size-value {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .property-info {
+            border-top: 1px solid #e5e7eb;
+            padding-top: 8px;
+        }
+
+        .popup-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 7px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .popup-label {
+            min-width: 65px;
+            font-weight: bold;
+            color: #4b5563;
+        }
+
+        .popup-value {
+            flex: 1;
+        }
+
+        .description {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .call-button {
+            display: block;
+            margin-top: 12px;
+            padding: 11px;
+            background: #16a34a;
+            color: white !important;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .call-button:hover {
+            background: #15803d;
+        }
+
+        .details-button {
+            display: block;
+            margin-top: 12px;
+            padding: 11px;
+            background: #2563eb;
+            color: white !important;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .details-button:hover {
+            background: #1d4ed8;
+        }
+
+        .media-gallery {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .gallery-screen {
+            width: 100%;
+            height: 190px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #111;
+        }
+
+        .gallery-screen img,
+        .gallery-screen video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-screen img {
+            cursor: zoom-in;
+        }
+
+        .gallery-screen video {
+            cursor: pointer;
+        }
+
+        .gallery-controls {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .gallery-controls button {
+            flex: 1;
+            border: none;
+            border-radius: 5px;
+            padding: 7px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+        }
+
+        .gallery-count {
+            margin-top: 5px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        #mediaViewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.97);
+            z-index: 999999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #mediaViewerContent {
+            width: calc(100% - 150px);
+            height: calc(100% - 100px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #mediaViewerContent img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+
+        #mediaViewerContent video {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            background: black;
+        }
+
+        #mediaClose {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.20);
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+            z-index: 1000001;
+        }
+
+        .viewer-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55px;
+            height: 70px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.18);
+            color: white;
+            font-size: 36px;
+            cursor: pointer;
+            z-index: 1000001;
+        }
+
+        #viewerPrev {
+            left: 18px;
+        }
+
+        #viewerNext {
+            right: 18px;
+        }
+
+        #mediaViewerCount {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 7px 16px;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.65);
+            color: white;
+            font-size: 14px;
+        }
+
+        #viewerType {
+            position: absolute;
+            top: 24px;
+            left: 25px;
+            color: white;
+            font-size: 14px;
+        }
+
+        #statusLegend {
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            font-size: 13px;
+        }
+
+        #statusLegend h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+        }
+
+        #statusLegend div {
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .legend-color.available {
+            background: #22c55e;
+        }
+
+        .legend-color.reserved {
+            background: #eab308;
+        }
+
+        .legend-color.sold {
+            background: #ef4444;
+        }
+
+        @media (max-width: 700px) {
+
+            #app {
+                flex-direction: column;
+            }
+
+            #sidebar {
+                width: 100%;
+                height: 42%;
+            }
+
+            #map {
+                width: 100%;
+                height: 58%;
+            }
+
+            #mediaViewerContent {
+                width: calc(100% - 70px);
+                height: calc(100% - 90px);
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div id="app">
+
+    <div id="sidebar">
+
+        <h2>🏠 Real Estate</h2>
+
+        <label>Search Property</label>
+
+        <input
+            type="text"
+            id="searchBox"
+            placeholder="RE-0001..."
+        >
+
+        <label>Ward</label>
+
+        <select id="wardFilter">
+            <option value="">All Wards</option>
+        </select>
+
+        <label>Property Type</label>
+
+        <select id="typeFilter">
+            <option value="">All Types</option>
+        </select>
+
+        <label>Status</label>
+
+        <select id="statusFilter">
+
+            <option value="">
+                All Status
+            </option>
+
+            <option value="Available">
+                Available
+            </option>
+
+            <option value="Reserved">
+                Reserved
+            </option>
+
+            <option value="Sold">
+                Sold
+            </option>
+
+        </select>
+
+
+        <label>Minimum Length (ft)</label>
+
+        <input
+            type="number"
+            id="minLength"
+            placeholder="e.g. 40"
+        >
+
+
+        <label>Maximum Length (ft)</label>
+
+        <input
+            type="number"
+            id="maxLength"
+            placeholder="e.g. 100"
+        >
+
+
+        <label>Minimum Width (ft)</label>
+
+        <input
+            type="number"
+            id="minWidth"
+            placeholder="e.g. 20"
+        >
+
+
+        <label>Maximum Width (ft)</label>
+
+        <input
+            type="number"
+            id="maxWidth"
+            placeholder="e.g. 60"
+        >
+
+
+        <label>Minimum Price</label>
+
+        <input
+            type="number"
+            id="minPrice"
+            placeholder="Min Price"
+        >
+
+
+        <label>Maximum Price</label>
+
+        <input
+            type="number"
+            id="maxPrice"
+            placeholder="Max Price"
+        >
+
+
+        <button
+            id="filterButton"
+            type="button"
+        >
+            Search
+        </button>
+
+
+        <button
+            id="resetButton"
+            type="button"
+        >
+            Reset
+        </button>
+
+
+        <hr class="divider">
+
+
+        <div class="result-header">
+
+            <h3>
+                Properties
+            </h3>
+
+            <span id="resultCount">
+                0
+            </span>
+
+        </div>
+
+
+        <div id="propertyList"></div>
+
+    </div>
+
+
+    <div id="map"></div>
+
+</div>
+
+
+<div id="mediaViewer">
+
+    <div id="viewerType"></div>
+
+    <button
+        id="mediaClose"
+        type="button"
+    >
+        ✕
+    </button>
+
+    <button
+        id="viewerPrev"
+        class="viewer-nav"
+        type="button"
+    >
+        ❮
+    </button>
+
+    <div id="mediaViewerContent"></div>
+
+    <button
+        id="viewerNext"
+        class="viewer-nav"
+        type="button"
+    >
+        ❯
+    </button>
+
+    <div id="mediaViewerCount"></div>
+
+</div>
+
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+></script>
+
+
+<script>
+
+const map =
+    L.map("map")
+    .setView(
+        [22.0098, 96.4494],
+        17
+    );
+
+
+const osm =
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: "© OpenStreetMap contributors"
+        }
+    );
+
+
+const satellite =
+    L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            maxZoom: 19,
+            attribution: "Esri World Imagery"
+        }
+    );
+const satelliteLabels =
+    L.tileLayer(
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+        {
+            maxZoom: 19,
+            pane: "overlayPane",
+            attribution: "Esri"
+        }
+    );
+
+
+const terrain =
+    L.tileLayer(
+        "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 17,
+            attribution: "OpenTopoMap"
+        }
+    );
+
+
+satellite.addTo(map);
+
+
+L.control.layers(
+    {
+        "Satellite": satellite,
+        "OpenStreetMap": osm,
+        "Terrain": terrain
+    }
+).addTo(map);
+
+
+/* STATUS LEGEND */
+
+const statusLegend =
+    L.control(
+        {
+            position: "bottomright"
+        }
+    );
+
+
+statusLegend.onAdd =
+    function() {
+
+        const div =
+            L.DomUtil.create(
+                "div"
+            );
+
+
+        div.id =
+            "statusLegend";
+
+
+        div.innerHTML = `
+
+            <h4>
+                Property Status
+            </h4>
+
+            <div>
+                <span
+                    class="legend-color available"
+                ></span>
+                Available
+            </div>
+
+            <div>
+                <span
+                    class="legend-color reserved"
+                ></span>
+                Reserved
+            </div>
+
+            <div>
+                <span
+                    class="legend-color sold"
+                ></span>
+                Sold
+            </div>
+
+        `;
+
+
+        L.DomEvent.disableClickPropagation(
+            div
+        );
+
+
+        return div;
+
+    };
+
+
+statusLegend.addTo(
+    map
+);
+
+
+/* API */
+
+const API_URL =
+    "http://127.0.0.1:8000/properties";
+
+
+let allProperties = [];
+
+let propertyLayer = null;
+
+let viewerMedia = [];
+
+let viewerIndex = 0;
+
+
+/* LOAD PROPERTY DATA */
+
+fetch(API_URL)
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Property data could not be loaded."
+            );
+        }
+
+        return response.json();
+    })
+
+    .then(data => {
+
+        allProperties =
+            data.features || [];
+
+        createFilterOptions();
+
+        showProperties(
+            allProperties
+        );
+    })
+
+    .catch(error => {
+
+        console.error(
+            "API Error:",
+            error
+        );
+    });
+
+
+/* FILTER OPTIONS */
+
+function createFilterOptions() {
+
+    const wards = [
+        ...new Set(
+            allProperties
+                .map(
+                    feature =>
+                        feature.properties.Ward
+                )
+                .filter(Boolean)
+        )
+    ];
+
+
+    wards.sort();
+
+
+    const wardFilter =
+        document.getElementById(
+            "wardFilter"
+        );
+
+
+    wards.forEach(ward => {
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+        option.value =
+            ward;
+
+        option.textContent =
+            ward;
+
+        wardFilter.appendChild(
+            option
+        );
+    });
+
+
+    const types = [
+        ...new Set(
+            allProperties
+                .map(
+                    feature =>
+                        feature.properties.Property_Type
+                )
+                .filter(Boolean)
+        )
+    ];
+
+
+    types.sort();
+
+
+    const typeFilter =
+        document.getElementById(
+            "typeFilter"
+        );
+
+
+    types.forEach(type => {
+
+        const option =
+            document.createElement(
+                "option"
+            );
+
+        option.value =
+            type;
+
+        option.textContent =
+            type;
+
+        typeFilter.appendChild(
+            option
+        );
+    });
+}
+
+
+/* PROPERTY MEDIA */
+
+function getPropertyMedia(p) {
+
+    if (
+        Array.isArray(p.Media) &&
+        p.Media.length > 0
+    ) {
+
+        return p.Media;
+    }
+
+
+    if (p.Photo_URL) {
+
+        return [
+            {
+                type: "photo",
+                url: p.Photo_URL
+            }
+        ];
+    }
+
+
+    return [];
+}
+
+
+/* GALLERY */
+
+function makeGalleryId(
+    propertyId
+) {
+
+    return (
+        "gallery_" +
+        String(propertyId)
+            .replace(
+                /[^a-zA-Z0-9]/g,
+                "_"
+            )
+    );
+}
+
+
+function createMediaElement(
+    propertyId,
+    item,
+    index
+) {
+
+    if (
+        item.type === "photo"
+    ) {
+
+        return `
+            <img
+                src="${item.url}"
+                alt="Property Photo"
+                data-open-media="photo"
+                data-property-id="${propertyId}"
+                data-media-index="${index}"
+            >
+        `;
+    }
+
+
+    if (
+        item.type === "video"
+    ) {
+
+        return `
+            <video
+                controls
+                preload="metadata"
+                data-open-media="video"
+                data-property-id="${propertyId}"
+                data-media-index="${index}"
+            >
+                <source src="${item.url}">
+            </video>
+        `;
+    }
+
+
+    return "";
+}
+
+
+function createGalleryHTML(
+    propertyId,
+    media
+) {
+
+    if (
+        !media ||
+        media.length === 0
+    ) {
+
+        return "";
+    }
+
+
+    const galleryId =
+        makeGalleryId(
+            propertyId
+        );
+
+
+    return `
+
+        <div
+            class="media-gallery"
+            id="${galleryId}"
+            data-index="0"
+        >
+
+            <div class="gallery-screen">
+
+                ${
+                    createMediaElement(
+                        propertyId,
+                        media[0],
+                        0
+                    )
+                }
+
+            </div>
+
+
+            <div class="gallery-controls">
+
+                <button
+                    type="button"
+                    onclick="
+                        changeGalleryMedia(
+                            '${galleryId}',
+                            -1
+                        )
+                    "
+                >
+                    ◀ Previous
+                </button>
+
+
+                <button
+                    type="button"
+                    onclick="
+                        openCurrentGalleryMedia(
+                            '${galleryId}'
+                        )
+                    "
+                >
+                    ⛶ Full Screen
+                </button>
+
+
+                <button
+                    type="button"
+                    onclick="
+                        changeGalleryMedia(
+                            '${galleryId}',
+                            1
+                        )
+                    "
+                >
+                    Next ▶
+                </button>
+
+            </div>
+
+
+            <div class="gallery-count">
+                1 / ${media.length}
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+function findFeatureByGalleryId(
+    galleryId
+) {
+
+    return allProperties.find(
+        feature =>
+
+            makeGalleryId(
+                feature.properties.Property_ID
+            )
+
+            ===
+
+            galleryId
+    );
+}
+
+
+window.openCurrentGalleryMedia =
+    function(galleryId) {
+
+        const gallery =
+            document.getElementById(
+                galleryId
+            );
+
+
+        if (!gallery) {
+            return;
+        }
+
+
+        const feature =
+            findFeatureByGalleryId(
+                galleryId
+            );
+
+
+        if (!feature) {
+            return;
+        }
+
+
+        const index =
+            Number(
+                gallery.dataset.index
+            ) || 0;
+
+
+        openMediaViewer(
+            feature.properties.Property_ID,
+            index
+        );
+    };
+
+
+window.changeGalleryMedia =
+    function(
+        galleryId,
+        direction
+    ) {
+
+        const gallery =
+            document.getElementById(
+                galleryId
+            );
+
+
+        if (!gallery) {
+            return;
+        }
+
+
+        const feature =
+            findFeatureByGalleryId(
+                galleryId
+            );
+
+
+        if (!feature) {
+            return;
+        }
+
+
+        const p =
+            feature.properties;
+
+
+        const media =
+            getPropertyMedia(
+                p
+            );
+
+
+        if (
+            media.length === 0
+        ) {
+
+            return;
+        }
+
+
+        let index =
+            Number(
+                gallery.dataset.index
+            ) || 0;
+
+
+        index +=
+            direction;
+
+
+        if (
+            index < 0
+        ) {
+
+            index =
+                media.length - 1;
+        }
+
+
+        if (
+            index >= media.length
+        ) {
+
+            index =
+                0;
+        }
+
+
+        gallery.dataset.index =
+            index;
+
+
+        const screen =
+            gallery.querySelector(
+                ".gallery-screen"
+            );
+
+
+        screen.innerHTML =
+            createMediaElement(
+                p.Property_ID,
+                media[index],
+                index
+            );
+
+
+        const count =
+            gallery.querySelector(
+                ".gallery-count"
+            );
+
+
+        count.textContent =
+            `${index + 1} / ${media.length}`;
+    };
+
+
+/* STATUS */
+
+function getStatusColor(status) {
+
+    if (
+        status === "Reserved"
+    ) {
+
+        return "#eab308";
+    }
+
+
+    if (
+        status === "Sold"
+    ) {
+
+        return "#ef4444";
+    }
+
+
+    return "#22c55e";
+}
+
+
+function getStatusBadgeClass(
+    status
+) {
+
+    if (
+        status === "Reserved"
+    ) {
+
+        return "status-reserved";
+    }
+
+
+    if (
+        status === "Sold"
+    ) {
+
+        return "status-sold";
+    }
+
+
+    return "status-available";
+}
+
+
+/* SHOW PROPERTIES */
+
+function showProperties(
+    features
+) {
+
+    if (propertyLayer) {
+
+        map.removeLayer(
+            propertyLayer
+        );
+    }
+
+
+    propertyLayer =
+        L.geoJSON(
+            {
+                type:
+                    "FeatureCollection",
+
+                features:
+                    features
+            },
+
+            {
+                style:
+                    function(feature) {
+
+                        const color =
+                            getStatusColor(
+                                feature.properties.Status
+                            );
+
+
+                        return {
+                            color:
+                                color,
+
+                            weight:
+                                3,
+
+                            fillColor:
+                                color,
+
+                            fillOpacity:
+                                0.35
+                        };
+                    },
+
+
+                onEachFeature:
+                    function(
+                        feature,
+                        layer
+                    ) {
+
+                        const p =
+                            feature.properties || {};
+
+
+                        if (
+                            p.Property_ID
+                        ) {
+
+                            layer.bindTooltip(
+                                p.Property_ID,
+                                {
+                                    permanent: true,
+                                    direction: "center",
+                                    className: "property-label",
+                                    opacity: 1
+                                }
+                            );
+                        }
+
+
+                        const media =
+                            getPropertyMedia(
+                                p
+                            );
+
+
+                        const galleryHTML =
+                            createGalleryHTML(
+                                p.Property_ID,
+                                media
+                            );
+
+
+                        const phoneButton =
+                            p.Phone
+
+                                ? `
+                                    <a
+                                        class="call-button"
+                                        href="tel:${p.Phone}"
+                                    >
+                                        ☎ Call ${p.Phone}
+                                    </a>
+                                  `
+
+                                : "";
+
+
+                        const detailsButton = `
+
+                            <a
+                                class="details-button"
+                                href="property.html?id=${encodeURIComponent(p.Property_ID)}"
+                            >
+                                🏠 View Details
+                            </a>
+
+                        `;
+
+
+                        const popupContent = `
+
+                            <div class="property-popup">
+
+                                ${galleryHTML}
+
+                                <h3>
+                                    ${p.Title || "Property"}
+                                </h3>
+
+                                <div class="property-id">
+
+                                    Property ID:
+                                    ${p.Property_ID || "-"}
+
+                                </div>
+
+                                <div class="property-price">
+
+                                    ${
+                                        p.Price != null
+
+                                            ? Number(
+                                                p.Price
+                                            ).toLocaleString()
+
+                                            : "-"
+                                    }
+
+                                    MMK
+
+                                </div>
+
+                                <div class="property-size-box">
+
+                                    <div class="property-size-label">
+                                        Property Size
+                                    </div>
+
+                                    <div class="property-size-value">
+
+                                        ${
+                                            p.Length_ft != null &&
+                                            p.Width_ft != null
+
+                                                ? `${p.Length_ft} ft × ${p.Width_ft} ft`
+
+                                                : "-"
+                                        }
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="property-info">
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Type
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Property_Type || "-"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Status
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Status || "-"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Ward
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Ward || "-"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Address
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Address || "-"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Phone
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Phone || "-"}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="description">
+
+                                    <b>Description</b>
+
+                                    <br>
+
+                                    ${p.Description || "-"}
+
+                                </div>
+
+                                ${detailsButton}
+
+                                ${phoneButton}
+
+                            </div>
+
+                        `;
+
+
+                        layer.bindPopup(
+                            popupContent,
+                            {
+                                maxWidth: 340
+                            }
+                        );
+                    }
+            }
+        )
+        .addTo(
+            map
+        );
+
+
+    if (
+        propertyLayer
+            .getLayers()
+            .length > 0
+    ) {
+
+        map.fitBounds(
+            propertyLayer.getBounds(),
+            {
+                padding:
+                    [40,40]
+            }
+        );
+    }
+
+
+    updatePropertyList(
+        features
+    );
+}
+
+
+/* POPUP MEDIA */
+
+map.on(
+    "popupopen",
+    function(event) {
+
+        const popupElement =
+            event.popup.getElement();
+
+
+        if (!popupElement) {
+            return;
+        }
+
+
+        popupElement.addEventListener(
+            "click",
+            function(e) {
+
+                const target =
+                    e.target;
+
+
+                if (
+                    target &&
+                    target.dataset &&
+                    target.dataset.openMedia
+                    ===
+                    "photo"
+                ) {
+
+                    e.preventDefault();
+
+                    e.stopPropagation();
+
+
+                    openMediaViewer(
+                        target.dataset.propertyId,
+                        Number(
+                            target.dataset.mediaIndex
+                        )
+                    );
+                }
+            }
+        );
+
+
+        popupElement.addEventListener(
+            "dblclick",
+            function(e) {
+
+                const target =
+                    e.target;
+
+
+                if (
+                    target &&
+                    target.dataset &&
+                    target.dataset.openMedia
+                    ===
+                    "video"
+                ) {
+
+                    e.preventDefault();
+
+                    e.stopPropagation();
+
+
+                    openMediaViewer(
+                        target.dataset.propertyId,
+                        Number(
+                            target.dataset.mediaIndex
+                        )
+                    );
+                }
+            }
+        );
+    }
+);
+
+
+/* PROPERTY LIST */
+
+function updatePropertyList(
+    features
+) {
+
+    const list =
+        document.getElementById(
+            "propertyList"
+        );
+
+
+    const count =
+        document.getElementById(
+            "resultCount"
+        );
+
+
+    list.innerHTML =
+        "";
+
+
+    count.textContent =
+        features.length;
+
+
+    if (
+        features.length === 0
+    ) {
+
+        list.innerHTML =
+            "<p>No properties found.</p>";
+
+        return;
+    }
+
+
+    features.forEach(
+        feature => {
+
+            const p =
+                feature.properties || {};
+
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "property-card";
+
+
+            const media =
+                getPropertyMedia(
+                    p
+                );
+
+
+            const firstPhoto =
+                media.find(
+                    item =>
+                        item.type === "photo"
+                );
+
+
+            const thumbnail =
+                firstPhoto
+
+                    ? `
+                        <img
+                            src="${firstPhoto.url}"
+                            alt="Property Photo"
+                        >
+                      `
+
+                    : "";
+
+
+            const statusClass =
+                getStatusBadgeClass(
+                    p.Status
+                );
+
+
+            card.innerHTML = `
+
+                ${thumbnail}
+
+                <h4>
+                    ${p.Property_ID || "Property"}
+                </h4>
+
+                <div class="price">
+
+                    ${
+                        p.Price != null
+
+                            ? Number(
+                                p.Price
+                            ).toLocaleString()
+
+                            : "-"
+                    }
+
+                    MMK
+
+                </div>
+
+                <span
+                    class="status-badge ${statusClass}"
+                >
+                    ${p.Status || "-"}
+                </span>
+
+                <p>
+
+                    <b>Type:</b>
+
+                    ${p.Property_Type || "-"}
+
+                </p>
+
+                <p>
+
+                    <b>Length:</b>
+
+                    ${
+                        p.Length_ft != null
+
+                            ? `${p.Length_ft} ft`
+
+                            : "-"
+                    }
+
+                </p>
+
+                <p>
+
+                    <b>Width:</b>
+
+                    ${
+                        p.Width_ft != null
+
+                            ? `${p.Width_ft} ft`
+
+                            : "-"
+                    }
+
+                </p>
+
+                <p>
+
+                    <b>Size:</b>
+
+                    ${
+                        p.Length_ft != null &&
+                        p.Width_ft != null
+
+                            ? `${p.Length_ft} ft × ${p.Width_ft} ft`
+
+                            : "-"
+                    }
+
+                </p>
+
+                <p>
+
+                    <b>Ward:</b>
+
+                    ${p.Ward || "-"}
+
+                </p>
+
+            `;
+
+
+            card.addEventListener(
+                "click",
+                function() {
+
+                    propertyLayer.eachLayer(
+                        function(layer) {
+
+                            if (
+                                layer.feature &&
+                                layer.feature
+                                    .properties
+                                    .Property_ID
+                                ===
+                                p.Property_ID
+                            ) {
+
+                                map.fitBounds(
+                                    layer.getBounds(),
+                                    {
+                                        padding:
+                                            [80,80],
+
+                                        maxZoom:
+                                            19
+                                    }
+                                );
+
+
+                                layer.openPopup();
+                            }
+                        }
+                    );
+                }
+            );
+
+
+            list.appendChild(
+                card
+            );
+        }
+    );
+}
+
+
+/* MEDIA VIEWER */
+
+function openMediaViewer(
+    propertyId,
+    startIndex
+) {
+
+    const feature =
+        allProperties.find(
+            feature =>
+                feature.properties.Property_ID
+                ===
+                propertyId
+        );
+
+
+    if (!feature) {
+        return;
+    }
+
+
+    viewerMedia =
+        getPropertyMedia(
+            feature.properties
+        );
+
+
+    if (
+        viewerMedia.length === 0
+    ) {
+
+        return;
+    }
+
+
+    viewerIndex =
+        Number(
+            startIndex
+        ) || 0;
+
+
+    document.getElementById(
+        "mediaViewer"
+    ).style.display =
+        "flex";
+
+
+    showViewerMedia();
+}
+
+
+window.openMediaViewer =
+    openMediaViewer;
+
+
+function showViewerMedia() {
+
+    if (
+        viewerMedia.length === 0
+    ) {
+
+        return;
+    }
+
+
+    const item =
+        viewerMedia[
+            viewerIndex
+        ];
+
+
+    const content =
+        document.getElementById(
+            "mediaViewerContent"
+        );
+
+
+    if (
+        item.type === "photo"
+    ) {
+
+        content.innerHTML = `
+
+            <img
+                src="${item.url}"
+                alt="Property Photo"
+            >
+
+        `;
+
+
+        document.getElementById(
+            "viewerType"
+        ).textContent =
+            "📷 Photo";
+    }
+
+
+    else if (
+        item.type === "video"
+    ) {
+
+        content.innerHTML = `
+
+            <video
+                src="${item.url}"
+                controls
+                autoplay
+            >
+            </video>
+
+        `;
+
+
+        document.getElementById(
+            "viewerType"
+        ).textContent =
+            "▶ Video";
+    }
+
+
+    document.getElementById(
+        "mediaViewerCount"
+    ).textContent =
+        `${viewerIndex + 1} / ${viewerMedia.length}`;
+}
+
+
+function viewerNext() {
+
+    viewerIndex++;
+
+
+    if (
+        viewerIndex >=
+        viewerMedia.length
+    ) {
+
+        viewerIndex =
+            0;
+    }
+
+
+    showViewerMedia();
+}
+
+
+function viewerPrevious() {
+
+    viewerIndex--;
+
+
+    if (
+        viewerIndex < 0
+    ) {
+
+        viewerIndex =
+            viewerMedia.length - 1;
+    }
+
+
+    showViewerMedia();
+}
+
+
+function closeMediaViewer() {
+
+    document.getElementById(
+        "mediaViewer"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "mediaViewerContent"
+    ).innerHTML =
+        "";
+}
+
+
+document.getElementById(
+    "mediaClose"
+).addEventListener(
+    "click",
+    closeMediaViewer
+);
+
+
+document.getElementById(
+    "viewerNext"
+).addEventListener(
+    "click",
+    viewerNext
+);
+
+
+document.getElementById(
+    "viewerPrev"
+).addEventListener(
+    "click",
+    viewerPrevious
+);
+
+
+document.getElementById(
+    "mediaViewer"
+).addEventListener(
+    "click",
+    function(e) {
+
+        if (
+            e.target.id ===
+            "mediaViewer"
+        ) {
+
+            closeMediaViewer();
+        }
+    }
+);
+
+
+document.addEventListener(
+    "keydown",
+    function(e) {
+
+        const viewer =
+            document.getElementById(
+                "mediaViewer"
+            );
+
+
+        if (
+            viewer.style.display !==
+            "flex"
+        ) {
+
+            return;
+        }
+
+
+        if (
+            e.key === "Escape"
+        ) {
+
+            closeMediaViewer();
+        }
+
+
+        else if (
+            e.key === "ArrowRight"
+        ) {
+
+            viewerNext();
+        }
+
+
+        else if (
+            e.key === "ArrowLeft"
+        ) {
+
+            viewerPrevious();
+        }
+    }
+);
+
+
+/* FILTER */
+
+function filterProperties() {
+
+    const search =
+        document
+            .getElementById(
+                "searchBox"
+            )
+            .value
+            .trim()
+            .toLowerCase();
+
+
+    const ward =
+        document
+            .getElementById(
+                "wardFilter"
+            )
+            .value;
+
+
+    const type =
+        document
+            .getElementById(
+                "typeFilter"
+            )
+            .value;
+
+
+    const status =
+        document
+            .getElementById(
+                "statusFilter"
+            )
+            .value;
+
+
+    const minLengthValue =
+        document
+            .getElementById(
+                "minLength"
+            )
+            .value;
+
+
+    const maxLengthValue =
+        document
+            .getElementById(
+                "maxLength"
+            )
+            .value;
+
+
+    const minWidthValue =
+        document
+            .getElementById(
+                "minWidth"
+            )
+            .value;
+
+
+    const maxWidthValue =
+        document
+            .getElementById(
+                "maxWidth"
+            )
+            .value;
+
+
+    const minPriceValue =
+        document
+            .getElementById(
+                "minPrice"
+            )
+            .value;
+
+
+    const maxPriceValue =
+        document
+            .getElementById(
+                "maxPrice"
+            )
+            .value;
+
+
+    const minLength =
+        minLengthValue !== ""
+
+            ? Number(
+                minLengthValue
+            )
+
+            : 0;
+
+
+    const maxLength =
+        maxLengthValue !== ""
+
+            ? Number(
+                maxLengthValue
+            )
+
+            : Infinity;
+
+
+    const minWidth =
+        minWidthValue !== ""
+
+            ? Number(
+                minWidthValue
+            )
+
+            : 0;
+
+
+    const maxWidth =
+        maxWidthValue !== ""
+
+            ? Number(
+                maxWidthValue
+            )
+
+            : Infinity;
+
+
+    const minPrice =
+        minPriceValue !== ""
+
+            ? Number(
+                minPriceValue
+            )
+
+            : 0;
+
+
+    const maxPrice =
+        maxPriceValue !== ""
+
+            ? Number(
+                maxPriceValue
+            )
+
+            : Infinity;
+
+
+    const filtered =
+        allProperties.filter(
+            feature => {
+
+                const p =
+                    feature.properties || {};
+
+
+                const searchMatch =
+                    !search
+
+                    ||
+
+                    String(
+                        p.Property_ID || ""
+                    )
+                    .toLowerCase()
+                    .includes(
+                        search
+                    )
+
+                    ||
+
+                    String(
+                        p.Title || ""
+                    )
+                    .toLowerCase()
+                    .includes(
+                        search
+                    )
+
+                    ||
+
+                    String(
+                        p.Address || ""
+                    )
+                    .toLowerCase()
+                    .includes(
+                        search
+                    );
+
+
+                const wardMatch =
+                    !ward ||
+                    p.Ward === ward;
+
+
+                const typeMatch =
+                    !type ||
+                    p.Property_Type === type;
+
+
+                const statusMatch =
+                    !status ||
+                    p.Status === status;
+
+
+                const price =
+                    Number(
+                        p.Price
+                    );
+
+
+                const normalizedPrice =
+                    Number.isFinite(
+                        price
+                    )
+
+                        ? price
+
+                        : 0;
+
+
+                const priceMatch =
+                    normalizedPrice >= minPrice &&
+                    normalizedPrice <= maxPrice;
+
+
+                const length =
+                    Number(
+                        p.Length_ft
+                    );
+
+
+                const width =
+                    Number(
+                        p.Width_ft
+                    );
+
+
+                let lengthMatch =
+                    true;
+
+
+                let widthMatch =
+                    true;
+
+
+                if (
+                    minLengthValue !== "" ||
+                    maxLengthValue !== ""
+                ) {
+
+                    lengthMatch =
+                        Number.isFinite(length) &&
+                        length >= minLength &&
+                        length <= maxLength;
+                }
+
+
+                if (
+                    minWidthValue !== "" ||
+                    maxWidthValue !== ""
+                ) {
+
+                    widthMatch =
+                        Number.isFinite(width) &&
+                        width >= minWidth &&
+                        width <= maxWidth;
+                }
+
+
+                return (
+                    searchMatch &&
+                    wardMatch &&
+                    typeMatch &&
+                    statusMatch &&
+                    lengthMatch &&
+                    widthMatch &&
+                    priceMatch
+                );
+            }
+        );
+
+
+    showProperties(
+        filtered
+    );
+}
+
+
+/* SEARCH BUTTON */
+
+document.getElementById(
+    "filterButton"
+).addEventListener(
+    "click",
+    filterProperties
+);
+
+
+/* ENTER SEARCH */
+
+document.getElementById(
+    "searchBox"
+).addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key === "Enter"
+        ) {
+
+            filterProperties();
+        }
+    }
+);
+
+
+/* RESET */
+
+document.getElementById(
+    "resetButton"
+).addEventListener(
+    "click",
+    function() {
+
+        document.getElementById(
+            "searchBox"
+        ).value = "";
+
+
+        document.getElementById(
+            "wardFilter"
+        ).value = "";
+
+
+        document.getElementById(
+            "typeFilter"
+        ).value = "";
+
+
+        document.getElementById(
+            "statusFilter"
+        ).value = "";
+
+
+        document.getElementById(
+            "minLength"
+        ).value = "";
+
+
+        document.getElementById(
+            "maxLength"
+        ).value = "";
+
+
+        document.getElementById(
+            "minWidth"
+        ).value = "";
+
+
+        document.getElementById(
+            "maxWidth"
+        ).value = "";
+
+
+        document.getElementById(
+            "minPrice"
+        ).value = "";
+
+
+        document.getElementById(
+            "maxPrice"
+        ).value = "";
+
+
+        showProperties(
+            allProperties
+        );
+    }
+);
+
+
+setTimeout(
+    function() {
+
+        map.invalidateSize();
+    },
+    300
+);
+
+</script>
+
+</body>
+
+</html>

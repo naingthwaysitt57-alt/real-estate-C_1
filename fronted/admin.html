@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Real Estate Admin</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 16px 24px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        #logoutButton {
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+
+            background: #dc2626;
+            color: white;
+
+            border: none;
+            border-radius: 5px;
+
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #logoutButton:hover {
+            background: #b91c1c;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .panel h3 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #saveButton {
+            background: #2563eb;
+            color: white;
+        }
+
+        #resetButton {
+            background: #e5e7eb;
+        }
+
+        #uploadMediaButton {
+            background: #16a34a;
+            color: white;
+        }
+
+        #adminMap {
+            width: 100%;
+            height: 400px;
+            margin-top: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .edit-btn,
+        .hide-btn,
+        .show-btn,
+        .delete-property-btn {
+            width: auto;
+            margin: 0;
+            padding: 6px 10px;
+            color: white;
+        }
+
+        .edit-btn {
+            background: #f59e0b;
+        }
+
+        .hide-btn {
+            background: #6b7280;
+        }
+
+        .show-btn {
+            background: #16a34a;
+        }
+
+        .delete-property-btn {
+            background: #dc2626;
+        }
+
+        .status-available {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status-hidden {
+            color: #6b7280;
+            font-weight: bold;
+        }
+
+        .status-reserved {
+            color: #ca8a04;
+            font-weight: bold;
+        }
+
+        .status-sold {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>
+        🏠 Real Estate Admin Panel
+    </h2>
+
+    <button
+        id="logoutButton"
+        type="button"
+    >
+        Logout
+    </button>
+
+</header>
+
+
+<div class="container">
+
+    <!-- ==========================================
+         ADD / EDIT PROPERTY
+    =========================================== -->
+
+    <div class="panel">
+
+        <h3>Add / Edit Property</h3>
+
+
+        <label>Property ID</label>
+
+        <input
+            id="propertyId"
+            placeholder="RE-0006"
+        >
+
+
+        <label>Title</label>
+
+        <input
+            id="title"
+            placeholder="ရောင်းရန် မြေကွက်"
+        >
+
+
+        <label>Property Type</label>
+
+        <input
+            id="propertyType"
+            placeholder="ပါမစ် / ဂရန်"
+        >
+
+
+        <label>Status</label>
+
+        <select id="status">
+
+            <option value="Available">
+                Available
+            </option>
+
+            <option value="Reserved">
+                Reserved
+            </option>
+
+            <option value="Sold">
+                Sold
+            </option>
+
+            <option value="Hidden">
+                Hidden
+            </option>
+
+        </select>
+
+
+        <label>Price (MMK)</label>
+
+        <input
+            id="price"
+            type="number"
+            placeholder="25000000"
+        >
+
+
+        <label>Length (ft)</label>
+
+        <input
+            id="length"
+            type="number"
+            step="any"
+            placeholder="60"
+        >
+
+
+        <label>Width (ft)</label>
+
+        <input
+            id="width"
+            type="number"
+            step="any"
+            placeholder="40"
+        >
+
+
+        <label>Ward</label>
+
+        <input
+            id="ward"
+            placeholder="ရပ်ကွက်ကြီး (၅)"
+        >
+
+
+        <label>Address</label>
+
+        <textarea id="address"></textarea>
+
+
+        <label>Phone</label>
+
+        <input
+            id="phone"
+            placeholder="09xxxxxxxxx"
+        >
+
+
+        <label>Description</label>
+
+        <textarea id="description"></textarea>
+
+
+        <!-- ==========================================
+             EXISTING MEDIA
+        =========================================== -->
+
+        <label>Uploaded Media</label>
+
+        <div
+            id="uploadedMediaList"
+            style="
+                margin-top:10px;
+                display:grid;
+                grid-template-columns:repeat(2, 1fr);
+                gap:10px;
+            "
+        ></div>
+
+
+        <!-- ==========================================
+             NEW MEDIA
+        =========================================== -->
+
+        <label>
+            Property Photos & Videos
+        </label>
+
+        <input
+            type="file"
+            id="mediaFiles"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+            multiple
+        >
+
+        <small
+            style="
+                display:block;
+                margin-top:5px;
+                color:#666;
+            "
+        >
+            Photos and videos can be selected together.
+        </small>
+
+
+        <button
+            type="button"
+            id="uploadMediaButton"
+        >
+            Upload Photos & Videos
+        </button>
+
+
+        <div
+            id="mediaPreview"
+            style="
+                margin-top:10px;
+                display:grid;
+                grid-template-columns:repeat(2, 1fr);
+                gap:8px;
+            "
+        ></div>
+
+
+        <!-- ==========================================
+             MAP
+        =========================================== -->
+
+        <label>Property Boundary</label>
+
+        <div id="adminMap"></div>
+
+
+        <button
+            type="button"
+            id="saveButton"
+        >
+            Save Property
+        </button>
+
+
+        <button
+            type="button"
+            id="resetButton"
+        >
+            Clear Form
+        </button>
+
+    </div>
+
+
+    <!-- ==========================================
+         PROPERTY RECORDS
+    =========================================== -->
+
+    <div class="panel">
+
+        <h3>Property Records</h3>
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Property ID</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th>Size (L × W)</th>
+                    <th>Ward</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="propertyTableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     LEAFLET
+=========================================== -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+></script>
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"
+></script>
+
+
+<script>
+
+/* ==========================================
+   API
+========================================== */
+
+const ADMIN_API_URL =
+    "http://127.0.0.1:8000/admin/properties";
+
+const PROPERTY_API_URL =
+    "http://127.0.0.1:8000/properties";
+
+
+/* ==========================================
+   ADMIN AUTH
+========================================== */
+
+function getAdminToken() {
+
+    const token =
+        localStorage.getItem(
+            "admin_token"
+        );
+
+    if (!token) {
+
+        window.location.href =
+            "login.html";
+
+        return null;
+    }
+
+    return token;
+}
+
+
+function getAuthHeaders(
+    includeJson = false
+) {
+
+    const token =
+        getAdminToken();
+
+    if (!token) {
+
+        return {};
+    }
+
+    const headers = {
+
+        "Authorization":
+            `Bearer ${token}`
+
+    };
+
+    if (includeJson) {
+
+        headers["Content-Type"] =
+            "application/json";
+    }
+
+    return headers;
+}
+
+
+function logoutAdmin() {
+
+    localStorage.removeItem(
+        "admin_token"
+    );
+
+    window.location.href =
+        "login.html";
+}
+
+
+/* ==========================================
+   LOGOUT BUTTON
+========================================== */
+
+document
+    .getElementById(
+        "logoutButton"
+    )
+    .addEventListener(
+        "click",
+        function() {
+
+            logoutAdmin();
+
+        }
+    );
+
+
+/* ==========================================
+   MAP
+========================================== */
+
+const adminMap =
+    L.map(
+        "adminMap"
+    )
+    .setView(
+        [22.0098, 96.4492],
+        17
+    );
+
+
+const adminOSM =
+    L.tileLayer(
+
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+        {
+            maxZoom: 19,
+            attribution:
+                "© OpenStreetMap contributors"
+        }
+
+    );
+
+
+const adminSatellite =
+    L.tileLayer(
+
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+
+        {
+            maxZoom: 19,
+            attribution:
+                "Esri World Imagery"
+        }
+
+    );
+
+
+adminSatellite.addTo(
+    adminMap
+);
+
+
+L.control.layers(
+
+    {
+        "Satellite":
+            adminSatellite,
+
+        "OpenStreetMap":
+            adminOSM
+    }
+
+).addTo(
+    adminMap
+);
+
+
+/* ==========================================
+   DRAW
+========================================== */
+
+const drawnItems =
+    new L.FeatureGroup();
+
+
+adminMap.addLayer(
+    drawnItems
+);
+
+
+const drawControl =
+    new L.Control.Draw({
+
+        edit: {
+
+            featureGroup:
+                drawnItems
+
+        },
+
+        draw: {
+
+            polygon: true,
+
+            polyline: false,
+
+            rectangle: false,
+
+            circle: false,
+
+            circlemarker: false,
+
+            marker: false
+
+        }
+
+    });
+
+
+adminMap.addControl(
+    drawControl
+);
+
+
+let currentGeometry =
+    null;
+
+
+adminMap.on(
+
+    L.Draw.Event.CREATED,
+
+    function(event) {
+
+        drawnItems.clearLayers();
+
+        const layer =
+            event.layer;
+
+        drawnItems.addLayer(
+            layer
+        );
+
+        currentGeometry =
+            layer
+                .toGeoJSON()
+                .geometry;
+
+    }
+
+);
+
+
+adminMap.on(
+
+    L.Draw.Event.EDITED,
+
+    function() {
+
+        drawnItems.eachLayer(
+
+            function(layer) {
+
+                currentGeometry =
+                    layer
+                        .toGeoJSON()
+                        .geometry;
+
+            }
+
+        );
+
+    }
+
+);
+
+
+adminMap.on(
+
+    L.Draw.Event.DELETED,
+
+    function() {
+
+        currentGeometry =
+            null;
+
+    }
+
+);
+
+
+/* ==========================================
+   STATUS CLASS
+========================================== */
+
+function getStatusClass(
+    status
+) {
+
+    if (
+        status === "Hidden"
+    ) {
+
+        return "status-hidden";
+    }
+
+    if (
+        status === "Reserved"
+    ) {
+
+        return "status-reserved";
+    }
+
+    if (
+        status === "Sold"
+    ) {
+
+        return "status-sold";
+    }
+
+    return "status-available";
+}
+
+
+/* ==========================================
+   HANDLE AUTH ERROR
+========================================== */
+
+function handleUnauthorized(
+    response
+) {
+
+    if (
+        response.status === 401
+    ) {
+
+        logoutAdmin();
+
+        return true;
+    }
+
+    return false;
+}
+
+
+/* ==========================================
+   LOAD PROPERTIES
+========================================== */
+
+async function loadProperties() {
+
+    try {
+
+        const response =
+            await fetch(
+
+                ADMIN_API_URL,
+
+                {
+                    headers:
+                        getAuthHeaders()
+                }
+
+            );
+
+
+        if (
+            handleUnauthorized(
+                response
+            )
+        ) {
+
+            return;
+        }
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Could not load properties."
+            );
+        }
+
+
+        const data =
+            await response.json();
+
+
+        const features =
+            data.features || [];
+
+
+        window.loadedPropertyIds =
+            features.map(
+
+                feature =>
+                    feature
+                        .properties
+                        .Property_ID
+
+            );
+
+
+        const tbody =
+            document.getElementById(
+                "propertyTableBody"
+            );
+
+
+        tbody.innerHTML =
+            "";
+
+
+        features.forEach(
+
+            feature => {
+
+                const p =
+                    feature.properties || {};
+
+
+                const row =
+                    document.createElement(
+                        "tr"
+                    );
+
+
+                const visibilityButton =
+
+                    p.Status === "Hidden"
+
+                        ?
+
+                        `
+                        <button
+                            type="button"
+                            class="show-btn"
+                        >
+                            Show
+                        </button>
+                        `
+
+                        :
+
+                        `
+                        <button
+                            type="button"
+                            class="hide-btn"
+                        >
+                            Hide
+                        </button>
+                        `;
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${p.id ?? "-"}
+                    </td>
+
+                    <td>
+                        ${p.Property_ID || "-"}
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="${getStatusClass(p.Status)}"
+                        >
+                            ${p.Status || "-"}
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        ${
+                            p.Price != null
+
+                                ?
+
+                                Number(
+                                    p.Price
+                                ).toLocaleString()
+
+                                :
+
+                                "-"
+                        }
+
+                    </td>
+
+                    <td>
+
+                        ${
+                            p.Length_ft != null &&
+                            p.Width_ft != null
+
+                                ?
+
+                                `${p.Length_ft} ft × ${p.Width_ft} ft`
+
+                                :
+
+                                "-"
+                        }
+
+                    </td>
+
+                    <td>
+                        ${p.Ward || "-"}
+                    </td>
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            <button
+                                type="button"
+                                class="edit-btn"
+                            >
+                                Edit
+                            </button>
+
+                            ${visibilityButton}
+
+                            <button
+                                type="button"
+                                class="delete-property-btn"
+                            >
+                                Delete
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                `;
+
+
+                row
+                    .querySelector(
+                        ".edit-btn"
+                    )
+                    .addEventListener(
+
+                        "click",
+
+                        function() {
+
+                            editProperty(
+                                feature
+                            );
+
+                        }
+
+                    );
+
+
+                const hideButton =
+                    row.querySelector(
+                        ".hide-btn"
+                    );
+
+
+                if (hideButton) {
+
+                    hideButton.addEventListener(
+
+                        "click",
+
+                        async function() {
+
+                            const confirmed =
+                                confirm(
+                                    `${p.Property_ID} ကို Public Map ကနေ Hide လုပ်မလား?`
+                                );
+
+
+                            if (!confirmed) {
+
+                                return;
+                            }
+
+
+                            await changePropertyStatus(
+                                feature,
+                                "Hidden"
+                            );
+
+                        }
+
+                    );
+
+                }
+
+
+                const showButton =
+                    row.querySelector(
+                        ".show-btn"
+                    );
+
+
+                if (showButton) {
+
+                    showButton.addEventListener(
+
+                        "click",
+
+                        async function() {
+
+                            const confirmed =
+                                confirm(
+                                    `${p.Property_ID} ကို Public Map မှာ ပြန်ဖော်မလား?`
+                                );
+
+
+                            if (!confirmed) {
+
+                                return;
+                            }
+
+
+                            await changePropertyStatus(
+                                feature,
+                                "Available"
+                            );
+
+                        }
+
+                    );
+
+                }
+
+
+                row
+                    .querySelector(
+                        ".delete-property-btn"
+                    )
+                    .addEventListener(
+
+                        "click",
+
+                        async function() {
+
+                            await deleteProperty(
+                                p.Property_ID
+                            );
+
+                        }
+
+                    );
+
+
+                tbody.appendChild(
+                    row
+                );
+
+            }
+
+        );
+
+    }
+
+    catch(error) {
+
+        console.error(
+            "Load Property Error:",
+            error
+        );
+
+
+        alert(
+            "Property records could not be loaded."
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   CHANGE STATUS
+========================================== */
+
+async function changePropertyStatus(
+    feature,
+    newStatus
+) {
+
+    const p =
+        feature.properties;
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${PROPERTY_API_URL}/${encodeURIComponent(p.Property_ID)}`,
+
+                {
+                    method:
+                        "PUT",
+
+                    headers:
+                        getAuthHeaders(true),
+
+                    body:
+                        JSON.stringify({
+
+                            title:
+                                p.Title || "",
+
+                            property_type:
+                                p.Property_Type || "",
+
+                            status:
+                                newStatus,
+
+                            price:
+                                p.Price ?? null,
+
+                            area_sqft:
+                                p.Area_sqft ?? null,
+
+                            length_ft:
+                                p.Length_ft ?? null,
+
+                            width_ft:
+                                p.Width_ft ?? null,
+
+                            ward:
+                                p.Ward || "",
+
+                            address:
+                                p.Address || "",
+
+                            phone:
+                                p.Phone || "",
+
+                            description:
+                                p.Description || "",
+
+                            geometry:
+                                feature.geometry
+
+                        })
+
+                }
+
+            );
+
+
+        if (
+            handleUnauthorized(
+                response
+            )
+        ) {
+
+            return;
+        }
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.detail ||
+                result.message ||
+                "Status update failed."
+            );
+
+            return;
+        }
+
+
+        if (
+            !result.success
+        ) {
+
+            alert(
+                result.message ||
+                "Status update failed."
+            );
+
+            return;
+        }
+
+
+        if (
+            newStatus === "Hidden"
+        ) {
+
+            alert(
+                `${p.Property_ID} hidden successfully.`
+            );
+
+        }
+
+        else {
+
+            alert(
+                `${p.Property_ID} is now visible on the Public Map.`
+            );
+
+        }
+
+
+        await loadProperties();
+
+    }
+
+    catch(error) {
+
+        console.error(
+            "Status Update Error:",
+            error
+        );
+
+
+        alert(
+            "Status update error."
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   DELETE PROPERTY
+========================================== */
+
+async function deleteProperty(
+    propertyId
+) {
+
+    const confirmed =
+        confirm(
+            `${propertyId} ကို လုံးဝဖျက်မှာ သေချာပါသလား?\n\nProperty data + Photos + Videos အားလုံး ဖျက်သွားမယ်။`
+        );
+
+
+    if (!confirmed) {
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${PROPERTY_API_URL}/${encodeURIComponent(propertyId)}`,
+
+                {
+                    method:
+                        "DELETE",
+
+                    headers:
+                        getAuthHeaders()
+                }
+
+            );
+
+
+        if (
+            handleUnauthorized(
+                response
+            )
+        ) {
+
+            return;
+        }
+
+
+        const result =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                result.detail ||
+                result.message ||
+                "Delete failed."
+            );
+
+            return;
+        }
+
+
+        alert(
+            `${propertyId} deleted successfully.`
+        );
+
+
+        const currentId =
+            document
+                .getElementById(
+                    "propertyId"
+                )
+                .value
+                .trim();
+
+
+        if (
+            currentId === propertyId
+        ) {
+
+            clearForm();
+        }
+
+
+        await loadProperties();
+
+    }
+
+    catch(error) {
+
+        console.error(
+            "Delete Property Error:",
+            error
+        );
+
+
+        alert(
+            "Delete property error."
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   EDIT PROPERTY
+========================================== */
+
+function editProperty(
+    feature
+) {
+
+    const p =
+        feature.properties;
+
+
+    document.getElementById(
+        "propertyId"
+    ).value =
+        p.Property_ID || "";
+
+
+    document.getElementById(
+        "title"
+    ).value =
+        p.Title || "";
+
+
+    document.getElementById(
+        "propertyType"
+    ).value =
+        p.Property_Type || "";
+
+
+    document.getElementById(
+        "status"
+    ).value =
+        p.Status || "Available";
+
+
+    document.getElementById(
+        "price"
+    ).value =
+        p.Price ?? "";
+
+
+    document.getElementById(
+        "length"
+    ).value =
+        p.Length_ft ?? "";
+
+
+    document.getElementById(
+        "width"
+    ).value =
+        p.Width_ft ?? "";
+
+
+    document.getElementById(
+        "ward"
+    ).value =
+        p.Ward || "";
+
+
+    document.getElementById(
+        "address"
+    ).value =
+        p.Address || "";
+
+
+    document.getElementById(
+        "phone"
+    ).value =
+        p.Phone || "";
+
+
+    document.getElementById(
+        "description"
+    ).value =
+        p.Description || "";
+
+
+    drawnItems.clearLayers();
+
+
+    if (
+        feature.geometry
+    ) {
+
+        const geometryLayer =
+            L.geoJSON(
+                feature.geometry
+            );
+
+
+        geometryLayer.eachLayer(
+
+            function(layer) {
+
+                drawnItems.addLayer(
+                    layer
+                );
+
+            }
+
+        );
+
+
+        currentGeometry =
+            feature.geometry;
+
+
+        if (
+            drawnItems
+                .getLayers()
+                .length > 0
+        ) {
+
+            adminMap.fitBounds(
+
+                drawnItems.getBounds(),
+
+                {
+                    padding:
+                        [20, 20]
+                }
+
+            );
+
+        }
+
+    }
+
+    else {
+
+        currentGeometry =
+            null;
+    }
+
+
+    loadPropertyMedia(
+        p.Property_ID
+    );
+
+}
+
+
+/* ==========================================
+   SAVE PROPERTY
+========================================== */
+
+document
+    .getElementById(
+        "saveButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        async function() {
+
+            const propertyId =
+                document
+                    .getElementById(
+                        "propertyId"
+                    )
+                    .value
+                    .trim();
+
+
+            if (!propertyId) {
+
+                alert(
+                    "Property ID ထည့်ပါ။"
+                );
+
+                return;
+            }
+
+
+            if (!currentGeometry) {
+
+                alert(
+                    "Map ပေါ်မှာ Property Polygon ဆွဲပါ။"
+                );
+
+                return;
+            }
+
+
+            const priceValue =
+                document
+                    .getElementById(
+                        "price"
+                    )
+                    .value;
+
+
+            const lengthValue =
+                document
+                    .getElementById(
+                        "length"
+                    )
+                    .value;
+
+
+            const widthValue =
+                document
+                    .getElementById(
+                        "width"
+                    )
+                    .value;
+
+
+            const propertyData = {
+
+                property_id:
+                    propertyId,
+
+                title:
+                    document
+                        .getElementById(
+                            "title"
+                        )
+                        .value
+                        .trim(),
+
+                property_type:
+                    document
+                        .getElementById(
+                            "propertyType"
+                        )
+                        .value
+                        .trim(),
+
+                status:
+                    document
+                        .getElementById(
+                            "status"
+                        )
+                        .value,
+
+                price:
+                    priceValue !== ""
+
+                        ?
+
+                        Number(
+                            priceValue
+                        )
+
+                        :
+
+                        null,
+
+                area_sqft:
+                    null,
+
+                length_ft:
+                    lengthValue !== ""
+
+                        ?
+
+                        Number(
+                            lengthValue
+                        )
+
+                        :
+
+                        null,
+
+                width_ft:
+                    widthValue !== ""
+
+                        ?
+
+                        Number(
+                            widthValue
+                        )
+
+                        :
+
+                        null,
+
+                ward:
+                    document
+                        .getElementById(
+                            "ward"
+                        )
+                        .value
+                        .trim(),
+
+                address:
+                    document
+                        .getElementById(
+                            "address"
+                        )
+                        .value
+                        .trim(),
+
+                phone:
+                    document
+                        .getElementById(
+                            "phone"
+                        )
+                        .value
+                        .trim(),
+
+                description:
+                    document
+                        .getElementById(
+                            "description"
+                        )
+                        .value
+                        .trim(),
+
+                geometry:
+                    currentGeometry
+
+            };
+
+
+            const existingProperty =
+                window.loadedPropertyIds &&
+                window.loadedPropertyIds.includes(
+                    propertyId
+                );
+
+
+            let url;
+            let method;
+            let bodyData;
+
+
+            if (
+                existingProperty
+            ) {
+
+                url =
+                    `${PROPERTY_API_URL}/${encodeURIComponent(propertyId)}`;
+
+
+                method =
+                    "PUT";
+
+
+                bodyData = {
+
+                    title:
+                        propertyData.title,
+
+                    property_type:
+                        propertyData.property_type,
+
+                    status:
+                        propertyData.status,
+
+                    price:
+                        propertyData.price,
+
+                    area_sqft:
+                        propertyData.area_sqft,
+
+                    length_ft:
+                        propertyData.length_ft,
+
+                    width_ft:
+                        propertyData.width_ft,
+
+                    ward:
+                        propertyData.ward,
+
+                    address:
+                        propertyData.address,
+
+                    phone:
+                        propertyData.phone,
+
+                    description:
+                        propertyData.description,
+
+                    geometry:
+                        propertyData.geometry
+
+                };
+
+            }
+
+            else {
+
+                url =
+                    PROPERTY_API_URL;
+
+
+                method =
+                    "POST";
+
+
+                bodyData =
+                    propertyData;
+
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+
+                        url,
+
+                        {
+                            method:
+                                method,
+
+                            headers:
+                                getAuthHeaders(true),
+
+                            body:
+                                JSON.stringify(
+                                    bodyData
+                                )
+                        }
+
+                    );
+
+
+                if (
+                    handleUnauthorized(
+                        response
+                    )
+                ) {
+
+                    return;
+                }
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    alert(
+                        result.detail ||
+                        result.message ||
+                        "Save failed."
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    !result.success
+                ) {
+
+                    alert(
+                        result.message ||
+                        "Property save failed."
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    existingProperty
+                ) {
+
+                    alert(
+                        "Property updated successfully."
+                    );
+
+                }
+
+                else {
+
+                    alert(
+                        "Property created successfully."
+                    );
+
+                }
+
+
+                clearForm();
+
+
+                await loadProperties();
+
+            }
+
+            catch(error) {
+
+                console.error(
+                    "Save Error:",
+                    error
+                );
+
+
+                alert(
+                    "Database save error."
+                );
+
+            }
+
+        }
+
+    );
+
+
+/* ==========================================
+   MEDIA PREVIEW
+========================================== */
+
+document
+    .getElementById(
+        "mediaFiles"
+    )
+    .addEventListener(
+
+        "change",
+
+        function(event) {
+
+            const preview =
+                document.getElementById(
+                    "mediaPreview"
+                );
+
+
+            preview.innerHTML =
+                "";
+
+
+            const files =
+                event.target.files;
+
+
+            for (
+                const file
+                of files
+            ) {
+
+                const box =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                box.style.border =
+                    "1px solid #ddd";
+
+                box.style.padding =
+                    "5px";
+
+                box.style.borderRadius =
+                    "6px";
+
+
+                const objectURL =
+                    URL.createObjectURL(
+                        file
+                    );
+
+
+                if (
+                    file.type.startsWith(
+                        "image/"
+                    )
+                ) {
+
+                    const img =
+                        document.createElement(
+                            "img"
+                        );
+
+
+                    img.src =
+                        objectURL;
+
+
+                    img.style.width =
+                        "100%";
+
+                    img.style.height =
+                        "100px";
+
+                    img.style.objectFit =
+                        "cover";
+
+                    img.style.borderRadius =
+                        "5px";
+
+
+                    box.appendChild(
+                        img
+                    );
+
+                }
+
+                else if (
+                    file.type.startsWith(
+                        "video/"
+                    )
+                ) {
+
+                    const video =
+                        document.createElement(
+                            "video"
+                        );
+
+
+                    video.src =
+                        objectURL;
+
+                    video.controls =
+                        true;
+
+                    video.style.width =
+                        "100%";
+
+                    video.style.height =
+                        "100px";
+
+                    video.style.objectFit =
+                        "cover";
+
+
+                    box.appendChild(
+                        video
+                    );
+
+                }
+
+
+                preview.appendChild(
+                    box
+                );
+
+            }
+
+        }
+
+    );
+
+
+/* ==========================================
+   UPLOAD MEDIA
+========================================== */
+
+document
+    .getElementById(
+        "uploadMediaButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        async function() {
+
+            const propertyId =
+                document
+                    .getElementById(
+                        "propertyId"
+                    )
+                    .value
+                    .trim();
+
+
+            const files =
+                document
+                    .getElementById(
+                        "mediaFiles"
+                    )
+                    .files;
+
+
+            if (!propertyId) {
+
+                alert(
+                    "Property ID ကို အရင်ထည့်ပါ။"
+                );
+
+                return;
+            }
+
+
+            if (
+                !files ||
+                files.length === 0
+            ) {
+
+                alert(
+                    "Photo သို့မဟုတ် Video အနည်းဆုံးတစ်ခုရွေးပါ။"
+                );
+
+                return;
+            }
+
+
+            const formData =
+                new FormData();
+
+
+            for (
+                const file
+                of files
+            ) {
+
+                formData.append(
+                    "files",
+                    file
+                );
+
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+
+                        `${PROPERTY_API_URL}/${encodeURIComponent(propertyId)}/media`,
+
+                        {
+                            method:
+                                "POST",
+
+                            headers:
+                                getAuthHeaders(),
+
+                            body:
+                                formData
+                        }
+
+                    );
+
+
+                if (
+                    handleUnauthorized(
+                        response
+                    )
+                ) {
+
+                    return;
+                }
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    alert(
+                        result.detail ||
+                        "Media upload failed."
+                    );
+
+                    return;
+                }
+
+
+                alert(
+                    `${result.media.length} media file(s) uploaded successfully.`
+                );
+
+
+                document
+                    .getElementById(
+                        "mediaFiles"
+                    )
+                    .value =
+                        "";
+
+
+                document
+                    .getElementById(
+                        "mediaPreview"
+                    )
+                    .innerHTML =
+                        "";
+
+
+                await loadPropertyMedia(
+                    propertyId
+                );
+
+
+                await loadProperties();
+
+            }
+
+            catch(error) {
+
+                console.error(
+                    "Upload Error:",
+                    error
+                );
+
+
+                alert(
+                    "Media upload error."
+                );
+
+            }
+
+        }
+
+    );
+
+
+/* ==========================================
+   LOAD MEDIA
+========================================== */
+
+async function loadPropertyMedia(
+    propertyId
+) {
+
+    const container =
+        document.getElementById(
+            "uploadedMediaList"
+        );
+
+
+    container.innerHTML =
+        "Loading media...";
+
+
+    try {
+
+        const response =
+            await fetch(
+
+                `${PROPERTY_API_URL}/${encodeURIComponent(propertyId)}/media`
+
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Media API error"
+            );
+        }
+
+
+        const result =
+            await response.json();
+
+
+        container.innerHTML =
+            "";
+
+
+        if (
+            !result.media ||
+            result.media.length === 0
+        ) {
+
+            container.innerHTML =
+                "<p>No media uploaded.</p>";
+
+            return;
+        }
+
+
+        result.media.forEach(
+
+            item => {
+
+                const box =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                box.style.border =
+                    "1px solid #ddd";
+
+                box.style.padding =
+                    "6px";
+
+                box.style.borderRadius =
+                    "8px";
+
+
+                if (
+                    item.type === "photo"
+                ) {
+
+                    box.innerHTML = `
+
+                        <img
+                            src="${item.url}"
+                            style="
+                                width:100%;
+                                height:120px;
+                                object-fit:cover;
+                                border-radius:6px;
+                            "
+                        >
+
+                    `;
+
+                }
+
+                else if (
+                    item.type === "video"
+                ) {
+
+                    box.innerHTML = `
+
+                        <video
+                            controls
+                            style="
+                                width:100%;
+                                height:120px;
+                                object-fit:cover;
+                                border-radius:6px;
+                                background:#000;
+                            "
+                        >
+
+                            <source
+                                src="${item.url}"
+                            >
+
+                        </video>
+
+                    `;
+
+                }
+
+
+                const deleteButton =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                deleteButton.textContent =
+                    "🗑 Delete";
+
+
+                deleteButton.style.width =
+                    "100%";
+
+                deleteButton.style.marginTop =
+                    "6px";
+
+                deleteButton.style.padding =
+                    "7px";
+
+                deleteButton.style.background =
+                    "#dc2626";
+
+                deleteButton.style.color =
+                    "white";
+
+                deleteButton.style.border =
+                    "none";
+
+                deleteButton.style.borderRadius =
+                    "5px";
+
+                deleteButton.style.cursor =
+                    "pointer";
+
+
+                deleteButton.addEventListener(
+
+                    "click",
+
+                    async function() {
+
+                        const confirmed =
+                            confirm(
+                                "ဒီ Photo/Video ကို ဖျက်မှာ သေချာပါသလား?"
+                            );
+
+
+                        if (!confirmed) {
+
+                            return;
+                        }
+
+
+                        try {
+
+                            const deleteResponse =
+                                await fetch(
+
+                                    `http://127.0.0.1:8000/media/${item.id}`,
+
+                                    {
+                                        method:
+                                            "DELETE",
+
+                                        headers:
+                                            getAuthHeaders()
+                                    }
+
+                                );
+
+
+                            if (
+                                handleUnauthorized(
+                                    deleteResponse
+                                )
+                            ) {
+
+                                return;
+                            }
+
+
+                            const deleteResult =
+                                await deleteResponse.json();
+
+
+                            if (
+                                !deleteResponse.ok
+                            ) {
+
+                                alert(
+                                    deleteResult.detail ||
+                                    "Delete failed."
+                                );
+
+                                return;
+                            }
+
+
+                            alert(
+                                "Media deleted successfully."
+                            );
+
+
+                            await loadPropertyMedia(
+                                propertyId
+                            );
+
+
+                            await loadProperties();
+
+                        }
+
+                        catch(error) {
+
+                            console.error(
+                                "Media Delete Error:",
+                                error
+                            );
+
+
+                            alert(
+                                "Media delete error."
+                            );
+
+                        }
+
+                    }
+
+                );
+
+
+                box.appendChild(
+                    deleteButton
+                );
+
+
+                container.appendChild(
+                    box
+                );
+
+            }
+
+        );
+
+    }
+
+    catch(error) {
+
+        console.error(
+            "Media Load Error:",
+            error
+        );
+
+
+        container.innerHTML =
+            "<p>Media load error.</p>";
+
+    }
+
+}
+
+
+/* ==========================================
+   CLEAR FORM
+========================================== */
+
+function clearForm() {
+
+    document
+        .querySelectorAll(
+            "input, textarea"
+        )
+        .forEach(
+
+            element => {
+
+                element.value =
+                    "";
+
+            }
+
+        );
+
+
+    document
+        .getElementById(
+            "status"
+        )
+        .value =
+            "Available";
+
+
+    document
+        .getElementById(
+            "uploadedMediaList"
+        )
+        .innerHTML =
+            "";
+
+
+    document
+        .getElementById(
+            "mediaPreview"
+        )
+        .innerHTML =
+            "";
+
+
+    document
+        .getElementById(
+            "mediaFiles"
+        )
+        .value =
+            "";
+
+
+    drawnItems.clearLayers();
+
+
+    currentGeometry =
+        null;
+
+}
+
+
+/* ==========================================
+   RESET
+========================================== */
+
+document
+    .getElementById(
+        "resetButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        function() {
+
+            clearForm();
+
+        }
+
+    );
+
+
+/* ==========================================
+   INITIAL LOAD
+========================================== */
+
+loadProperties();
+
+
+setTimeout(
+
+    function() {
+
+        adminMap.invalidateSize();
+
+    },
+
+    300
+
+);
+
+</script>
+
+</body>
+</html>

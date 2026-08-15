@@ -1,0 +1,62 @@
+# ==========================================
+# REAL ESTATE WEB APP - GIT IGNORE
+# ==========================================
+
+# Environment / Secrets
+.env
+*.env
+backend/.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Uploaded photos and videos
+uploads/
+backend/uploads/
+
+# Database backups
+*.backup
+*.sql
+*.dump
+
+# ZIP backups
+*.zip
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+# ==========================================
+# INSTALLERS
+# ==========================================
+*.exe
+*.msi
+
+
+# ==========================================
+# LOCAL BACKUP / TEST FILES
+# ==========================================
+backup working/
+
+
+# ==========================================
+# SAVED WEB PAGES / TEST EXPORTS
+# ==========================================
+real estate - Greet user*.html
+real estate - Greet user*_files/
