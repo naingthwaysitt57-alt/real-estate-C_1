@@ -132,6 +132,11 @@ app.mount(
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+BACKEND_URL = os.getenv(
+    "BACKEND_URL",
+    "http://127.0.0.1:8000"
+)
+
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
     "port": int(os.getenv("DB_PORT", "5432")),
