@@ -130,6 +130,8 @@ app.mount(
 # DATABASE CONFIG
 # =========================================================
 
+DATABASE_URL = os.getenv("DATABASE_URL")
+
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
     "port": int(os.getenv("DB_PORT", "5432")),
@@ -137,13 +139,20 @@ DB_CONFIG = {
     "user": os.getenv("DB_USER", "postgres"),
     "password": os.getenv("DB_PASSWORD"),
 }
-if not DB_CONFIG["password"]:
-    raise RuntimeError(
-        "DB_PASSWORD is missing in .env"
-    )
 
 
 def get_connection():
+
+    # Render / Online PostgreSQL
+    if DATABASE_URL:
+        return psycopg2.connect(DATABASE_URL)
+
+    # Local PostgreSQL
+    if not DB_CONFIG["password"]:
+        raise RuntimeError(
+            "DB_PASSWORD is missing in .env"
+        )
+
     return psycopg2.connect(**DB_CONFIG)
 
 
