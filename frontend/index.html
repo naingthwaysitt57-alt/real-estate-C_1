@@ -1486,146 +1486,86 @@ function showProperties(
 
                         const popupContent = `
 
-                            <div class="property-popup">
+    <div class="property-popup">
 
-                                ${galleryHTML}
+        ${galleryHTML}
 
-                                <h3>
-                                    ${p.Title || "Property"}
-                                </h3>
+        <h3>
+            ${p.Title || "Property"}
+        </h3>
 
-                                <div class="property-id">
+        <div class="property-id">
+            Property ID:
+            ${p.Property_ID || "-"}
+        </div>
 
-                                    Property ID:
-                                    ${p.Property_ID || "-"}
+        <div class="property-price">
+            ${
+                p.Price != null
+                    ? Number(p.Price).toLocaleString()
+                    : "-"
+            }
+            MMK
+        </div>
 
-                                </div>
+        <div class="property-size-box">
 
-                                <div class="property-price">
+            <div class="property-size-label">
+                Property Size
+            </div>
 
-                                    ${
-                                        p.Price != null
+            <div class="property-size-value">
+                ${
+                    p.Length_ft != null &&
+                    p.Width_ft != null
+                        ? `${p.Length_ft} ft × ${p.Width_ft} ft`
+                        : "-"
+                }
+            </div>
 
-                                            ? Number(
-                                                p.Price
-                                            ).toLocaleString()
+        </div>
 
-                                            : "-"
-                                    }
+        <div class="property-info">
 
-                                    MMK
+            <div class="popup-row">
+                <div class="popup-label">
+                    Type
+                </div>
 
-                                </div>
+                <div class="popup-value">
+                    ${p.Property_Type || "-"}
+                </div>
+            </div>
 
-                                <div class="property-size-box">
+            <div class="popup-row">
+                <div class="popup-label">
+                    Status
+                </div>
 
-                                    <div class="property-size-label">
-                                        Property Size
-                                    </div>
+                <div class="popup-value">
+                    ${p.Status || "-"}
+                </div>
+            </div>
 
-                                    <div class="property-size-value">
+            <div class="popup-row">
+                <div class="popup-label">
+                    Ward
+                </div>
 
-                                        ${
-                                            p.Length_ft != null &&
-                                            p.Width_ft != null
+                <div class="popup-value">
+                    ${p.Ward || "-"}
+                </div>
+            </div>
 
-                                                ? `${p.Length_ft} ft × ${p.Width_ft} ft`
+        </div>
 
-                                                : "-"
-                                        }
+        ${detailsButton}
 
-                                    </div>
+        ${phoneButton}
 
-                                </div>
+    </div>
 
-
-                                <div class="property-info">
-
-                                    <div class="popup-row">
-
-                                        <div class="popup-label">
-                                            Type
-                                        </div>
-
-                                        <div class="popup-value">
-                                            ${p.Property_Type || "-"}
-                                        </div>
-
-                                    </div>
-
-
-                                    <div class="popup-row">
-
-                                        <div class="popup-label">
-                                            Status
-                                        </div>
-
-                                        <div class="popup-value">
-                                            ${p.Status || "-"}
-                                        </div>
-
-                                    </div>
-
-
-                                    <div class="popup-row">
-
-                                        <div class="popup-label">
-                                            Ward
-                                        </div>
-
-                                        <div class="popup-value">
-                                            ${p.Ward || "-"}
-                                        </div>
-
-                                    </div>
-
-
-                                    <div class="popup-row">
-
-                                        <div class="popup-label">
-                                            Address
-                                        </div>
-
-                                        <div class="popup-value">
-                                            ${p.Address || "-"}
-                                        </div>
-
-                                    </div>
-
-
-                                    <div class="popup-row">
-
-                                        <div class="popup-label">
-                                            Phone
-                                        </div>
-
-                                        <div class="popup-value">
-                                            ${p.Phone || "-"}
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="description">
-
-                                    <b>Description</b>
-
-                                    <br>
-
-                                    ${p.Description || "-"}
-
-                                </div>
-
-                                ${detailsButton}
-
-                                ${phoneButton}
-
-                            </div>
-
-                        `;
-
+`;
 
                         layer.bindPopup(
                             popupContent,
