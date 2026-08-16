@@ -66,7 +66,11 @@ if FRONTEND_URL not in ALLOWED_ORIGINS:
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://real-estate-frontend-s8zf.onrender.com",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -808,7 +812,8 @@ def update_property(
 @app.post("/properties/{property_id}/photo")
 async def upload_property_photo(
     property_id: str,
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    admin: str = Depends(verify_admin_token)
 ):
     allowed_types = [
         "image/jpeg",
