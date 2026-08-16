@@ -10,6 +10,8 @@ import os
 import shutil
 import jwt
 import bcrypt
+import cloudinary
+import cloudinary.uploader
 
 from dotenv import load_dotenv
 
@@ -64,8 +66,8 @@ if FRONTEND_URL not in ALLOWED_ORIGINS:
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -135,6 +137,12 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 BACKEND_URL = os.getenv(
     "BACKEND_URL",
     "http://127.0.0.1:8000"
+)
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
 )
 
 DB_CONFIG = {
@@ -816,28 +824,17 @@ async def upload_property_photo(
             detail="Only JPG, PNG and WEBP images are allowed."
         )
 
-    # Keep file extension
-    extension = os.path.splitext(file.filename)[1].lower()
-
-    # Create filename
-    filename = f"{property_id}{extension}"
-
-    file_path = os.path.join(
-        UPLOAD_DIR,
-        filename
-    )
-
-    # Save image
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(
-            file.file,
-            buffer
-        )
-
-    # URL that frontend can use
-    photo_url = (
-    f"{BACKEND_URL}/uploads/{filename}"
+    # Upload image directly to Cloudinary
+upload_result = cloudinary.uploader.upload(
+    file.file,
+    folder="real_estate/properties",
+    public_id=property_id,
+    overwrite=True,
+    resource_type="image"
 )
+
+# Cloudinary HTTPS URL
+photo_url = upload_result["secure_url"]
 
     conn = get_connection()
     cursor = conn.cursor()
