@@ -497,27 +497,91 @@
             background: #ef4444;
         }
 
-        @media (max-width: 700px) {
+        #mobileFilterToggle {
+    display: none;
+}
 
-            #app {
-                flex-direction: column;
-            }
+@media (max-width: 800px) {
 
-            #sidebar {
-                width: 100%;
-                height: 42%;
-            }
+    #app {
+        flex-direction: column;
+    }
 
-            #map {
-                width: 100%;
-                height: 58%;
-            }
+    #sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 100vh;
+        padding: 12px;
+        overflow-y: auto;
+        flex-shrink: 0;
+    }
 
-            #mediaViewerContent {
-                width: calc(100% - 70px);
-                height: calc(100% - 90px);
-            }
-        }
+    #sidebar h2 {
+        margin: 0 0 8px 0;
+        font-size: 20px;
+    }
+
+    #mobileFilterToggle {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        margin: 0;
+        border: none;
+        border-radius: 6px;
+        background: #111827;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    #sidebarContent {
+        display: none;
+        margin-top: 10px;
+    }
+
+    #sidebarContent.mobile-open {
+        display: block;
+    }
+
+    #map {
+        width: 100%;
+        height: auto;
+        flex: 1;
+        min-height: 0;
+    }
+
+    #mediaViewerContent {
+        width: calc(100% - 70px);
+        height: calc(100% - 90px);
+    }
+}
+        #mobileFilterToggle {
+    display: none;
+}
+
+@media (max-width: 800px) {
+
+    #mobileFilterToggle {
+        display: block;
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border: none;
+        border-radius: 6px;
+        background: #111827;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    #sidebarContent {
+        display: none;
+    }
+
+    #sidebarContent.mobile-open {
+        display: block;
+    }
+}
 
     </style>
 
@@ -531,6 +595,14 @@
     <div id="sidebar">
 
         <h2>🏠 Real Estate</h2>
+
+        <button
+    id="mobileFilterToggle"
+    type="button"
+>
+    🔍 Search Filters
+</button>
+<div id="sidebarContent">
 
         <label>Search Property</label>
 
@@ -664,7 +736,7 @@
         <div id="propertyList"></div>
 
     </div>
-
+    </div>
 
     <div id="map"></div>
 
@@ -2559,7 +2631,44 @@ setTimeout(
     },
     300
 );
+const mobileFilterToggle =
+    document.getElementById(
+        "mobileFilterToggle"
+    );
 
+const sidebarContent =
+    document.getElementById(
+        "sidebarContent"
+    );
+
+mobileFilterToggle.addEventListener(
+    "click",
+    function () {
+
+        sidebarContent.classList.toggle(
+            "mobile-open"
+        );
+
+        if (
+            sidebarContent.classList.contains(
+                "mobile-open"
+            )
+        ) {
+            mobileFilterToggle.textContent =
+                "✕ Close Filters";
+        } else {
+            mobileFilterToggle.textContent =
+                "🔍 Search Filters";
+        }
+
+        setTimeout(
+            function () {
+                map.invalidateSize();
+            },
+            200
+        );
+    }
+);
 </script>
 
 </body>
