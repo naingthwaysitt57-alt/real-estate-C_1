@@ -132,11 +132,16 @@
             border-radius: 8px;
             border: 1px solid #ddd;
         }
-
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
         table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
 
         th,
         td {
@@ -204,10 +209,40 @@
         }
 
         @media (max-width: 900px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-        }
+
+    header {
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    header h2 {
+        font-size: 22px;
+    }
+
+    .container {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 15px;
+    }
+
+    .panel {
+        padding: 15px;
+        min-width: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    table {
+        min-width: 850px;
+    }
+
+    #adminMap {
+        height: 320px;
+    }
+}
     </style>
 </head>
 
@@ -439,27 +474,31 @@
 
         <h3>Property Records</h3>
 
-        <table>
+<div class="table-wrapper">
 
-            <thead>
+    <table>
 
-                <tr>
+        <thead>
 
-                    <th>ID</th>
-                    <th>Property ID</th>
-                    <th>Status</th>
-                    <th>Price</th>
-                    <th>Size (L × W)</th>
-                    <th>Ward</th>
-                    <th>Action</th>
+            <tr>
 
-                </tr>
+                <th>ID</th>
+                <th>Property ID</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Size (L × W)</th>
+                <th>Ward</th>
+                <th>Action</th>
 
-            </thead>
+            </tr>
 
-            <tbody id="propertyTableBody"></tbody>
+        </thead>
 
-        </table>
+        <tbody id="propertyTableBody"></tbody>
+
+    </table>
+
+</div>
 
     </div>
 
