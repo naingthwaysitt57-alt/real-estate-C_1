@@ -810,8 +810,6 @@ async def upload_property_photo(
     property_id: str,
     file: UploadFile = File(...)
 ):
-
-    # Allow image files only
     allowed_types = [
         "image/jpeg",
         "image/png",
@@ -824,23 +822,27 @@ async def upload_property_photo(
             detail="Only JPG, PNG and WEBP images are allowed."
         )
 
-    # Upload image directly to Cloudinary
-upload_result = cloudinary.uploader.upload(
-    file.file,
-    folder="real_estate/properties",
-    public_id=property_id,
-    overwrite=True,
-    resource_type="image"
-)
+    try:
+        upload_result = cloudinary.uploader.upload(
+            file.file,
+            folder="real_estate/properties",
+            public_id=property_id,
+            overwrite=True,
+            resource_type="image"
+        )
 
-# Cloudinary HTTPS URL
-photo_url = upload_result["secure_url"]
+        photo_url = upload_result["secure_url"]
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Cloudinary upload failed: {str(error)}"
+        )
 
     conn = get_connection()
     cursor = conn.cursor()
 
     try:
-
         cursor.execute(
             """
             UPDATE properties
@@ -850,22 +852,13 @@ photo_url = upload_result["secure_url"]
             WHERE property_id = %s
             RETURNING id;
             """,
-            (
-                photo_url,
-                property_id
-            )
+            (photo_url, property_id)
         )
 
         result = cursor.fetchone()
 
         if result is None:
-
             conn.rollback()
-
-            # Remove uploaded file if property does not exist
-            if os.path.exists(file_path):
-                os.remove(file_path)
-
             raise HTTPException(
                 status_code=404,
                 detail="Property not found."
@@ -883,16 +876,13 @@ photo_url = upload_result["secure_url"]
         raise
 
     except Exception as error:
-
         conn.rollback()
-
         raise HTTPException(
             status_code=500,
             detail=str(error)
         )
 
     finally:
-
         cursor.close()
         conn.close()
         # =========================================================
@@ -905,7 +895,6 @@ async def upload_property_media(
     files: list[UploadFile] = File(...),
     admin: str = Depends(verify_admin_token)
 ):
-
     allowed_types = {
         "image/jpeg": "photo",
         "image/png": "photo",
@@ -921,8 +910,7 @@ async def upload_property_media(
     uploaded_media = []
 
     try:
-
-        # Property ရှိ/မရှိ အရင်စစ်မယ်
+        # Check property exists
         cursor.execute(
             """
             SELECT id
@@ -938,7 +926,6 @@ async def upload_property_media(
                 detail="Property not found."
             )
 
-        # File တစ်ခုချင်းစီကို save
         for index, file in enumerate(files):
 
             if file.content_type not in allowed_types:
@@ -949,34 +936,22 @@ async def upload_property_media(
 
             media_type = allowed_types[file.content_type]
 
-            extension = os.path.splitext(
-                file.filename
-            )[1].lower()
-
-            # Filename မတူအောင် timestamp သုံးမယ်
-            import time
-
-            filename = (
-                f"{property_id}_"
-                f"{int(time.time() * 1000)}_"
-                f"{index}"
-                f"{extension}"
+            # Cloudinary resource type
+            resource_type = (
+                "image"
+                if media_type == "photo"
+                else "video"
             )
 
-            file_path = os.path.join(
-                UPLOAD_DIR,
-                filename
+            # Upload directly to Cloudinary
+            upload_result = cloudinary.uploader.upload(
+                file.file,
+                folder=f"real_estate/properties/{property_id}",
+                resource_type=resource_type
             )
 
-            with open(file_path, "wb") as buffer:
-                shutil.copyfileobj(
-                    file.file,
-                    buffer
-                )
-
-            media_url = (
-    f"{BACKEND_URL}/uploads/{filename}"
-)
+            # HTTPS Cloudinary URL
+            media_url = upload_result["secure_url"]
 
             cursor.execute(
                 """
@@ -1023,12 +998,10 @@ async def upload_property_media(
         }
 
     except HTTPException:
-
         conn.rollback()
         raise
 
     except Exception as error:
-
         conn.rollback()
 
         raise HTTPException(
@@ -1037,7 +1010,6 @@ async def upload_property_media(
         )
 
     finally:
-
         cursor.close()
         conn.close()
         # =========================================================
