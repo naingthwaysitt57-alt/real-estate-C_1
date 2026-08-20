@@ -230,21 +230,30 @@
 
         .property-size-box {
             background: #f3f4f6;
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
             text-align: center;
         }
 
-        .property-size-label {
-            font-size: 11px;
-            color: #6b7280;
-            margin-bottom: 3px;
+        .property-size-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4b5563;
+            margin-bottom: 6px;
         }
 
         .property-size-value {
-            font-size: 17px;
+            font-size: 18px;
             font-weight: bold;
+            color: #111827;
+        }
+
+        .property-area-value {
+            margin-top: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2563eb;
         }
 
         .property-info {
@@ -625,8 +634,16 @@
             }
 
             .property-size-box {
-                padding: 7px !important;
+                padding: 8px !important;
                 margin: 7px 0 !important;
+            }
+
+            .property-size-value {
+                font-size: 16px !important;
+            }
+
+            .property-area-value {
+                font-size: 14px !important;
             }
 
             .popup-row {
@@ -1416,6 +1433,52 @@ function getStatusBadgeClass(status) {
 
 
 // ==========================================
+// AREA CALCULATION
+// ==========================================
+
+function getPropertyArea(p) {
+
+    const databaseArea =
+        Number(
+            p.Area_sqft
+        );
+
+    if (
+        Number.isFinite(databaseArea) &&
+        databaseArea > 0
+    ) {
+
+        return databaseArea;
+    }
+
+
+    const length =
+        Number(
+            p.Length_ft
+        );
+
+    const width =
+        Number(
+            p.Width_ft
+        );
+
+
+    if (
+        Number.isFinite(length) &&
+        Number.isFinite(width) &&
+        length > 0 &&
+        width > 0
+    ) {
+
+        return length * width;
+    }
+
+
+    return null;
+}
+
+
+// ==========================================
 // SHOW PROPERTIES
 // ==========================================
 
@@ -1535,14 +1598,11 @@ function showProperties(features) {
                         `;
 
 
-                        // ==================================
-                        // GET DIRECTIONS
-                        // ==================================
-
                         const center =
                             layer
                                 .getBounds()
                                 .getCenter();
+
 
                         const directionURL =
                             `https://www.google.com/maps/dir/?api=1&destination=${center.lat},${center.lng}`;
@@ -1560,6 +1620,33 @@ function showProperties(features) {
                             </a>
 
                         `;
+
+
+                        // ==============================
+                        // SIZE + AREA
+                        // ==============================
+
+                        const area =
+                            getPropertyArea(
+                                p
+                            );
+
+
+                        const dimensionText =
+                            p.Length_ft != null &&
+                            p.Width_ft != null
+
+                                ? `${Number(p.Length_ft).toLocaleString()} ft × ${Number(p.Width_ft).toLocaleString()} ft`
+
+                                : "-";
+
+
+                        const areaText =
+                            area != null
+
+                                ? `${Number(area).toLocaleString()} sq.ft`
+
+                                : "-";
 
 
                         const popupContent = `
@@ -1591,26 +1678,23 @@ function showProperties(features) {
 
                                 </div>
 
+
                                 <div class="property-size-box">
 
-                                    <div class="property-size-label">
-                                        Property Size
+                                    <div class="property-size-title">
+                                        📐 Property Size
                                     </div>
 
                                     <div class="property-size-value">
+                                        ${dimensionText}
+                                    </div>
 
-                                        ${
-                                            p.Length_ft != null &&
-                                            p.Width_ft != null
-
-                                                ? `${p.Length_ft} ft × ${p.Width_ft} ft`
-
-                                                : "-"
-                                        }
-
+                                    <div class="property-area-value">
+                                        ${areaText}
                                     </div>
 
                                 </div>
+
 
                                 <div class="property-info">
 
@@ -1907,6 +1991,12 @@ function updatePropertyList(features) {
                 );
 
 
+            const area =
+                getPropertyArea(
+                    p
+                );
+
+
             card.innerHTML = `
 
                 ${thumbnail}
@@ -1941,29 +2031,20 @@ function updatePropertyList(features) {
                 </p>
 
                 <p>
-                    <b>Length:</b>
-                    ${
-                        p.Length_ft != null
-                            ? `${p.Length_ft} ft`
-                            : "-"
-                    }
-                </p>
-
-                <p>
-                    <b>Width:</b>
-                    ${
-                        p.Width_ft != null
-                            ? `${p.Width_ft} ft`
-                            : "-"
-                    }
-                </p>
-
-                <p>
-                    <b>Size:</b>
+                    <b>Dimensions:</b>
                     ${
                         p.Length_ft != null &&
                         p.Width_ft != null
                             ? `${p.Length_ft} ft × ${p.Width_ft} ft`
+                            : "-"
+                    }
+                </p>
+
+                <p>
+                    <b>Area:</b>
+                    ${
+                        area != null
+                            ? `${Number(area).toLocaleString()} sq.ft`
                             : "-"
                     }
                 </p>
