@@ -50,6 +50,7 @@ L.control.layers(baseMaps).addTo(map);
 setTimeout(function () {
     map.invalidateSize();
 }, 300);
+
 // ==========================================
 // LOAD PROPERTIES FROM API
 // ==========================================

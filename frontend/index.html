@@ -279,17 +279,25 @@
             line-height: 1.5;
         }
 
-        .call-button {
+        .call-button,
+        .details-button,
+        .share-button {
             display: block;
-            margin-top: 12px;
+            width: 100%;
+            margin-top: 8px;
             padding: 11px;
-            background: #16a34a;
             color: white !important;
             text-align: center;
             text-decoration: none;
+            border: none;
             border-radius: 7px;
             font-weight: bold;
             font-size: 14px;
+            cursor: pointer;
+        }
+
+        .call-button {
+            background: #16a34a;
         }
 
         .call-button:hover {
@@ -297,20 +305,19 @@
         }
 
         .details-button {
-            display: block;
-            margin-top: 12px;
-            padding: 11px;
             background: #2563eb;
-            color: white !important;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 7px;
-            font-weight: bold;
-            font-size: 14px;
         }
 
         .details-button:hover {
             background: #1d4ed8;
+        }
+
+        .share-button {
+            background: #111827;
+        }
+
+        .share-button:hover {
+            background: #374151;
         }
 
         .media-gallery {
@@ -498,181 +505,153 @@
         }
 
         #mobileFilterToggle {
-    display: none;
-}
+            display: none;
+        }
 
-@media (max-width: 800px) {
 
-    #app {
-        flex-direction: column;
-    }
+        @media (max-width: 800px) {
 
-    #sidebar {
-        width: 100%;
-        height: auto;
-        max-height: 100vh;
-        padding: 12px;
-        overflow-y: auto;
-        flex-shrink: 0;
-    }
+            #app {
+                flex-direction: column;
+            }
 
-    #sidebar h2 {
-        margin: 0 0 8px 0;
-        font-size: 20px;
-    }
+            #sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 100vh;
+                padding: 12px;
+                overflow-y: auto;
+                flex-shrink: 0;
+            }
 
-    #mobileFilterToggle {
-        display: block;
-        width: 100%;
-        padding: 10px 12px;
-        margin: 0;
-        border: none;
-        border-radius: 6px;
-        background: #111827;
-        color: white;
-        font-weight: bold;
-        cursor: pointer;
-    }
+            #sidebar h2 {
+                margin: 0 0 8px 0;
+                font-size: 20px;
+            }
 
-    #sidebarContent {
-        display: none;
-        margin-top: 10px;
-    }
+            #mobileFilterToggle {
+                display: block;
+                width: 100%;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                border: none;
+                border-radius: 6px;
+                background: #111827;
+                color: white;
+                font-weight: bold;
+                cursor: pointer;
+            }
 
-    #sidebarContent.mobile-open {
-        display: block;
-    }
+            #sidebarContent {
+                display: none;
+                margin-top: 10px;
+            }
 
-    #map {
-        width: 100%;
-        height: auto;
-        flex: 1;
-        min-height: 0;
-    }
+            #sidebarContent.mobile-open {
+                display: block;
+            }
 
-    #mediaViewerContent {
-        width: calc(100% - 70px);
-        height: calc(100% - 90px);
-    }
-}
-        #mobileFilterToggle {
-    display: none;
-}
+            #map {
+                width: 100%;
+                height: auto;
+                flex: 1;
+                min-height: 0;
+            }
 
-@media (max-width: 800px) {
+            #mediaViewerContent {
+                width: calc(100% - 70px);
+                height: calc(100% - 90px);
+            }
 
-    #mobileFilterToggle {
-        display: block;
-        width: 100%;
-        padding: 10px 12px;
-        margin-bottom: 10px;
-        border: none;
-        border-radius: 6px;
-        background: #111827;
-        color: white;
-        font-weight: bold;
-        cursor: pointer;
-    }
+            .leaflet-popup-content-wrapper {
+                max-width: calc(100vw - 20px) !important;
+                max-height: 78vh !important;
+                overflow: hidden !important;
+            }
 
-    #sidebarContent {
-        display: none;
-    }
+            .leaflet-popup-content {
+                width: calc(100vw - 50px) !important;
+                max-width: 320px !important;
+                max-height: 74vh !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                margin: 10px !important;
+                padding-bottom: 8px !important;
+            }
 
-    #sidebarContent.mobile-open {
-        display: block;
-    }
-}
-/* ===== MOBILE POPUP FIX ===== */
+            .property-popup {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
 
-@media (max-width: 800px) {
+            .gallery-screen {
+                height: 125px !important;
+            }
 
-    .leaflet-popup-content-wrapper {
-        max-width: calc(100vw - 20px) !important;
-        max-height: 78vh !important;
-        overflow: hidden !important;
-    }
+            .gallery-screen img,
+            .gallery-screen video {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain !important;
+            }
 
-    .leaflet-popup-content {
-        width: calc(100vw - 50px) !important;
-        max-width: 320px !important;
-        max-height: 74vh !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        margin: 10px !important;
-        padding-bottom: 8px !important;
-    }
+            .gallery-controls {
+                gap: 4px !important;
+                margin-top: 5px !important;
+            }
 
-    .property-popup {
-        width: 100% !important;
-        max-width: 100% !important;
-    }
+            .gallery-controls button {
+                padding: 6px 2px !important;
+                font-size: 10px !important;
+            }
 
-    .gallery-screen {
-        height: 125px !important;
-    }
+            .gallery-count {
+                margin-top: 4px !important;
+                font-size: 11px !important;
+            }
 
-    .gallery-screen img,
-    .gallery-screen video {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: contain !important;
-    }
+            .property-popup h3 {
+                font-size: 17px !important;
+                margin: 7px 0 2px !important;
+            }
 
-    .gallery-controls {
-        gap: 4px !important;
-        margin-top: 5px !important;
-    }
+            .property-id {
+                font-size: 11px !important;
+                margin-bottom: 5px !important;
+            }
 
-    .gallery-controls button {
-        padding: 6px 2px !important;
-        font-size: 10px !important;
-    }
+            .property-price {
+                font-size: 19px !important;
+                margin: 7px 0 !important;
+            }
 
-    .gallery-count {
-        margin-top: 4px !important;
-        font-size: 11px !important;
-    }
+            .property-size-box {
+                padding: 7px !important;
+                margin: 7px 0 !important;
+            }
 
-    .property-popup h3 {
-        font-size: 17px !important;
-        margin: 7px 0 2px !important;
-    }
+            .popup-row {
+                margin: 3px 0 !important;
+                font-size: 12px !important;
+            }
 
-    .property-id {
-        font-size: 11px !important;
-        margin-bottom: 5px !important;
-    }
+            .description {
+                padding: 7px !important;
+                margin-top: 6px !important;
+                font-size: 12px !important;
+            }
 
-    .property-price {
-        font-size: 19px !important;
-        margin: 7px 0 !important;
-    }
+            .details-button,
+            .call-button,
+            .share-button {
+                display: block !important;
+                width: 100% !important;
+                padding: 9px 5px !important;
+                margin-top: 6px !important;
+                font-size: 12px !important;
+            }
+        }
 
-    .property-size-box {
-        padding: 7px !important;
-        margin: 7px 0 !important;
-    }
-
-    .popup-row {
-        margin: 3px 0 !important;
-        font-size: 12px !important;
-    }
-
-    .description {
-        padding: 7px !important;
-        margin-top: 6px !important;
-        font-size: 12px !important;
-    }
-
-    .details-button,
-    .call-button {
-        display: block !important;
-        width: 100% !important;
-        padding: 9px 5px !important;
-        margin-top: 6px !important;
-        font-size: 12px !important;
-    }
-}
     </style>
 
 </head>
@@ -687,146 +666,152 @@
         <h2>🏠 Real Estate</h2>
 
         <button
-    id="mobileFilterToggle"
-    type="button"
->
-    🔍 Search Filters
-</button>
-<div id="sidebarContent">
-
-        <label>Search Property</label>
-
-        <input
-            type="text"
-            id="searchBox"
-            placeholder="RE-0001..."
-        >
-
-        <label>Ward</label>
-
-        <select id="wardFilter">
-            <option value="">All Wards</option>
-        </select>
-
-        <label>Property Type</label>
-
-        <select id="typeFilter">
-            <option value="">All Types</option>
-        </select>
-
-        <label>Status</label>
-
-        <select id="statusFilter">
-
-            <option value="">
-                All Status
-            </option>
-
-            <option value="Available">
-                Available
-            </option>
-
-            <option value="Reserved">
-                Reserved
-            </option>
-
-            <option value="Sold">
-                Sold
-            </option>
-
-        </select>
-
-
-        <label>Minimum Length (ft)</label>
-
-        <input
-            type="number"
-            id="minLength"
-            placeholder="e.g. 40"
-        >
-
-
-        <label>Maximum Length (ft)</label>
-
-        <input
-            type="number"
-            id="maxLength"
-            placeholder="e.g. 100"
-        >
-
-
-        <label>Minimum Width (ft)</label>
-
-        <input
-            type="number"
-            id="minWidth"
-            placeholder="e.g. 20"
-        >
-
-
-        <label>Maximum Width (ft)</label>
-
-        <input
-            type="number"
-            id="maxWidth"
-            placeholder="e.g. 60"
-        >
-
-
-        <label>Minimum Price</label>
-
-        <input
-            type="number"
-            id="minPrice"
-            placeholder="Min Price"
-        >
-
-
-        <label>Maximum Price</label>
-
-        <input
-            type="number"
-            id="maxPrice"
-            placeholder="Max Price"
-        >
-
-
-        <button
-            id="filterButton"
+            id="mobileFilterToggle"
             type="button"
         >
-            Search
+            🔍 Search Filters
         </button>
 
+        <div id="sidebarContent">
 
-        <button
-            id="resetButton"
-            type="button"
-        >
-            Reset
-        </button>
+            <label>Search Property</label>
+
+            <input
+                type="text"
+                id="searchBox"
+                placeholder="RE-0001..."
+            >
 
 
-        <hr class="divider">
+            <label>Ward</label>
+
+            <select id="wardFilter">
+                <option value="">All Wards</option>
+            </select>
 
 
-        <div class="result-header">
+            <label>Property Type</label>
 
-            <h3>
-                Properties
-            </h3>
+            <select id="typeFilter">
+                <option value="">All Types</option>
+            </select>
 
-            <span id="resultCount">
-                0
-            </span>
+
+            <label>Status</label>
+
+            <select id="statusFilter">
+
+                <option value="">
+                    All Status
+                </option>
+
+                <option value="Available">
+                    Available
+                </option>
+
+                <option value="Reserved">
+                    Reserved
+                </option>
+
+                <option value="Sold">
+                    Sold
+                </option>
+
+            </select>
+
+
+            <label>Minimum Length (ft)</label>
+
+            <input
+                type="number"
+                id="minLength"
+                placeholder="e.g. 40"
+            >
+
+
+            <label>Maximum Length (ft)</label>
+
+            <input
+                type="number"
+                id="maxLength"
+                placeholder="e.g. 100"
+            >
+
+
+            <label>Minimum Width (ft)</label>
+
+            <input
+                type="number"
+                id="minWidth"
+                placeholder="e.g. 20"
+            >
+
+
+            <label>Maximum Width (ft)</label>
+
+            <input
+                type="number"
+                id="maxWidth"
+                placeholder="e.g. 60"
+            >
+
+
+            <label>Minimum Price</label>
+
+            <input
+                type="number"
+                id="minPrice"
+                placeholder="Min Price"
+            >
+
+
+            <label>Maximum Price</label>
+
+            <input
+                type="number"
+                id="maxPrice"
+                placeholder="Max Price"
+            >
+
+
+            <button
+                id="filterButton"
+                type="button"
+            >
+                Search
+            </button>
+
+
+            <button
+                id="resetButton"
+                type="button"
+            >
+                Reset
+            </button>
+
+
+            <hr class="divider">
+
+
+            <div class="result-header">
+
+                <h3>
+                    Properties
+                </h3>
+
+                <span id="resultCount">
+                    0
+                </span>
+
+            </div>
+
+
+            <div id="propertyList"></div>
 
         </div>
 
-
-        <div id="propertyList"></div>
-
     </div>
-    </div>
+
 
     <div id="map"></div>
 
@@ -874,6 +859,10 @@
 
 <script>
 
+// ==========================================
+// MAP
+// ==========================================
+
 const map =
     L.map("map")
     .setView(
@@ -881,6 +870,10 @@ const map =
         17
     );
 
+
+// ==========================================
+// BASEMAPS
+// ==========================================
 
 const osm =
     L.tileLayer(
@@ -900,6 +893,8 @@ const satellite =
             attribution: "Esri World Imagery"
         }
     );
+
+
 const satelliteLabels =
     L.tileLayer(
         "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
@@ -933,7 +928,9 @@ L.control.layers(
 ).addTo(map);
 
 
-/* STATUS LEGEND */
+// ==========================================
+// STATUS LEGEND
+// ==========================================
 
 const statusLegend =
     L.control(
@@ -1001,7 +998,9 @@ statusLegend.addTo(
 );
 
 
-/* API */
+// ==========================================
+// API
+// ==========================================
 
 const BACKEND_URL =
     "https://real-estate-web-app-gniq.onrender.com";
@@ -1019,7 +1018,125 @@ let viewerMedia = [];
 let viewerIndex = 0;
 
 
-/* LOAD PROPERTY DATA */
+// ==========================================
+// SHARED PROPERTY
+// ==========================================
+
+const pageParams =
+    new URLSearchParams(
+        window.location.search
+    );
+
+const sharedPropertyId =
+    pageParams.get(
+        "property"
+    );
+
+let sharedPropertyOpened =
+    false;
+
+
+// ==========================================
+// SHARE PROPERTY FUNCTION
+// ==========================================
+
+window.shareProperty =
+    async function(encodedPropertyId) {
+
+        const propertyId =
+            decodeURIComponent(
+                encodedPropertyId
+            );
+
+
+        const shareURL =
+            new URL(
+                window.location.href
+            );
+
+
+        // Remove current filters / query values
+        shareURL.search = "";
+
+
+        // Add selected property
+        shareURL.searchParams.set(
+            "property",
+            propertyId
+        );
+
+
+        const shareData = {
+
+            title:
+                `Property ${propertyId}`,
+
+            text:
+                `View Property ${propertyId}`,
+
+            url:
+                shareURL.toString()
+
+        };
+
+
+        // Mobile native share
+        if (navigator.share) {
+
+            try {
+
+                await navigator.share(
+                    shareData
+                );
+
+                return;
+
+            } catch (error) {
+
+                if (
+                    error.name ===
+                    "AbortError"
+                ) {
+
+                    return;
+                }
+
+                console.error(
+                    "Native share failed:",
+                    error
+                );
+            }
+        }
+
+
+        // Desktop clipboard
+        try {
+
+            await navigator.clipboard.writeText(
+                shareURL.toString()
+            );
+
+
+            alert(
+                "Property link copied!\n\n" +
+                shareURL.toString()
+            );
+
+        } catch (error) {
+
+            prompt(
+                "Copy this property link:",
+                shareURL.toString()
+            );
+
+        }
+
+    };
+
+
+// ==========================================
+// LOAD PROPERTY DATA
+// ==========================================
 
 fetch(API_URL)
 
@@ -1040,11 +1157,14 @@ fetch(API_URL)
         allProperties =
             data.features || [];
 
+
         createFilterOptions();
+
 
         showProperties(
             allProperties
         );
+
     })
 
     .catch(error => {
@@ -1056,7 +1176,9 @@ fetch(API_URL)
     });
 
 
-/* FILTER OPTIONS */
+// ==========================================
+// FILTER OPTIONS
+// ==========================================
 
 function createFilterOptions() {
 
@@ -1141,7 +1263,9 @@ function createFilterOptions() {
 }
 
 
-/* PROPERTY MEDIA */
+// ==========================================
+// PROPERTY MEDIA
+// ==========================================
 
 function getPropertyMedia(p) {
 
@@ -1169,7 +1293,9 @@ function getPropertyMedia(p) {
 }
 
 
-/* GALLERY */
+// ==========================================
+// GALLERY
+// ==========================================
 
 function makeGalleryId(
     propertyId
@@ -1482,7 +1608,9 @@ window.changeGalleryMedia =
     };
 
 
-/* STATUS */
+// ==========================================
+// STATUS
+// ==========================================
 
 function getStatusColor(status) {
 
@@ -1530,7 +1658,9 @@ function getStatusBadgeClass(
 }
 
 
-/* SHOW PROPERTIES */
+// ==========================================
+// SHOW PROPERTIES
+// ==========================================
 
 function showProperties(
     features
@@ -1555,6 +1685,7 @@ function showProperties(
             },
 
             {
+
                 style:
                     function(feature) {
 
@@ -1565,6 +1696,7 @@ function showProperties(
 
 
                         return {
+
                             color:
                                 color,
 
@@ -1576,6 +1708,7 @@ function showProperties(
 
                             fillOpacity:
                                 0.35
+
                         };
                     },
 
@@ -1646,88 +1779,131 @@ function showProperties(
                         `;
 
 
+                        const encodedPropertyId =
+                            encodeURIComponent(
+                                p.Property_ID || ""
+                            );
+
+
+                        const shareButton = `
+
+                            <button
+                                class="share-button"
+                                type="button"
+                                onclick="
+                                    shareProperty(
+                                        '${encodedPropertyId}'
+                                    )
+                                "
+                            >
+                                🔗 Share Property
+                            </button>
+
+                        `;
+
+
                         const popupContent = `
 
-    <div class="property-popup">
+                            <div class="property-popup">
 
-        ${galleryHTML}
+                                ${galleryHTML}
 
-        <h3>
-            ${p.Title || "Property"}
-        </h3>
+                                <h3>
+                                    ${p.Title || "Property"}
+                                </h3>
 
-        <div class="property-id">
-            Property ID:
-            ${p.Property_ID || "-"}
-        </div>
+                                <div class="property-id">
+                                    Property ID:
+                                    ${p.Property_ID || "-"}
+                                </div>
 
-        <div class="property-price">
-            ${
-                p.Price != null
-                    ? Number(p.Price).toLocaleString()
-                    : "-"
-            }
-            MMK
-        </div>
+                                <div class="property-price">
 
-        <div class="property-size-box">
+                                    ${
+                                        p.Price != null
+                                            ? Number(
+                                                p.Price
+                                            ).toLocaleString()
+                                            : "-"
+                                    }
 
-            <div class="property-size-label">
-                Property Size
-            </div>
+                                    MMK
 
-            <div class="property-size-value">
-                ${
-                    p.Length_ft != null &&
-                    p.Width_ft != null
-                        ? `${p.Length_ft} ft × ${p.Width_ft} ft`
-                        : "-"
-                }
-            </div>
+                                </div>
 
-        </div>
+                                <div class="property-size-box">
 
-        <div class="property-info">
+                                    <div class="property-size-label">
+                                        Property Size
+                                    </div>
 
-            <div class="popup-row">
-                <div class="popup-label">
-                    Type
-                </div>
+                                    <div class="property-size-value">
 
-                <div class="popup-value">
-                    ${p.Property_Type || "-"}
-                </div>
-            </div>
+                                        ${
+                                            p.Length_ft != null &&
+                                            p.Width_ft != null
 
-            <div class="popup-row">
-                <div class="popup-label">
-                    Status
-                </div>
+                                                ? `${p.Length_ft} ft × ${p.Width_ft} ft`
 
-                <div class="popup-value">
-                    ${p.Status || "-"}
-                </div>
-            </div>
+                                                : "-"
+                                        }
 
-            <div class="popup-row">
-                <div class="popup-label">
-                    Ward
-                </div>
+                                    </div>
 
-                <div class="popup-value">
-                    ${p.Ward || "-"}
-                </div>
-            </div>
+                                </div>
 
-        </div>
+                                <div class="property-info">
 
-        ${detailsButton}
+                                    <div class="popup-row">
 
-        ${phoneButton}
+                                        <div class="popup-label">
+                                            Type
+                                        </div>
 
-    </div>
+                                        <div class="popup-value">
+                                            ${p.Property_Type || "-"}
+                                        </div>
 
-`;
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Status
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Status || "-"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="popup-row">
+
+                                        <div class="popup-label">
+                                            Ward
+                                        </div>
+
+                                        <div class="popup-value">
+                                            ${p.Ward || "-"}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                ${detailsButton}
+
+                                ${phoneButton}
+
+                                ${shareButton}
+
+                            </div>
+
+                        `;
+
 
                         layer.bindPopup(
                             popupContent,
@@ -1736,26 +1912,118 @@ function showProperties(
                             }
                         );
                     }
+
             }
+
         )
         .addTo(
             map
         );
 
 
+    // ======================================
+    // OPEN SHARED PROPERTY
+    // ======================================
+
     if (
-        propertyLayer
-            .getLayers()
-            .length > 0
+        sharedPropertyId &&
+        !sharedPropertyOpened
     ) {
 
-        map.fitBounds(
-            propertyLayer.getBounds(),
-            {
-                padding:
-                    [40,40]
+        let foundLayer =
+            null;
+
+
+        propertyLayer.eachLayer(
+            function(layer) {
+
+                if (
+                    layer.feature &&
+                    String(
+                        layer.feature
+                            .properties
+                            .Property_ID
+                    )
+                    ===
+                    String(
+                        sharedPropertyId
+                    )
+                ) {
+
+                    foundLayer =
+                        layer;
+                }
+
             }
         );
+
+
+        if (foundLayer) {
+
+            sharedPropertyOpened =
+                true;
+
+
+            map.fitBounds(
+                foundLayer.getBounds(),
+                {
+                    padding:
+                        [80, 80],
+
+                    maxZoom:
+                        19
+                }
+            );
+
+
+            foundLayer.setStyle(
+                {
+                    color:
+                        "#2563eb",
+
+                    weight:
+                        6,
+
+                    fillColor:
+                        "#60a5fa",
+
+                    fillOpacity:
+                        0.55
+                }
+            );
+
+
+            setTimeout(
+                function() {
+
+                    foundLayer.openPopup();
+
+                },
+                500
+            );
+
+        }
+
+    }
+
+    else {
+
+        if (
+            propertyLayer
+                .getLayers()
+                .length > 0
+        ) {
+
+            map.fitBounds(
+                propertyLayer.getBounds(),
+                {
+                    padding:
+                        [40,40]
+                }
+            );
+
+        }
+
     }
 
 
@@ -1765,7 +2033,9 @@ function showProperties(
 }
 
 
-/* POPUP MEDIA */
+// ==========================================
+// POPUP MEDIA
+// ==========================================
 
 map.on(
     "popupopen",
@@ -1846,7 +2116,9 @@ map.on(
 );
 
 
-/* PROPERTY LIST */
+// ==========================================
+// PROPERTY LIST
+// ==========================================
 
 function updatePropertyList(
     features
@@ -1963,11 +2235,8 @@ function updatePropertyList(
                 </span>
 
                 <p>
-
                     <b>Type:</b>
-
                     ${p.Property_Type || "-"}
-
                 </p>
 
                 <p>
@@ -2063,12 +2332,15 @@ function updatePropertyList(
             list.appendChild(
                 card
             );
+
         }
     );
 }
 
 
-/* MEDIA VIEWER */
+// ==========================================
+// MEDIA VIEWER
+// ==========================================
 
 function openMediaViewer(
     propertyId,
@@ -2334,7 +2606,9 @@ document.addEventListener(
 );
 
 
-/* FILTER */
+// ==========================================
+// FILTER
+// ==========================================
 
 function filterProperties() {
 
@@ -2422,61 +2696,37 @@ function filterProperties() {
 
     const minLength =
         minLengthValue !== ""
-
-            ? Number(
-                minLengthValue
-            )
-
+            ? Number(minLengthValue)
             : 0;
 
 
     const maxLength =
         maxLengthValue !== ""
-
-            ? Number(
-                maxLengthValue
-            )
-
+            ? Number(maxLengthValue)
             : Infinity;
 
 
     const minWidth =
         minWidthValue !== ""
-
-            ? Number(
-                minWidthValue
-            )
-
+            ? Number(minWidthValue)
             : 0;
 
 
     const maxWidth =
         maxWidthValue !== ""
-
-            ? Number(
-                maxWidthValue
-            )
-
+            ? Number(maxWidthValue)
             : Infinity;
 
 
     const minPrice =
         minPriceValue !== ""
-
-            ? Number(
-                minPriceValue
-            )
-
+            ? Number(minPriceValue)
             : 0;
 
 
     const maxPrice =
         maxPriceValue !== ""
-
-            ? Number(
-                maxPriceValue
-            )
-
+            ? Number(maxPriceValue)
             : Infinity;
 
 
@@ -2547,9 +2797,7 @@ function filterProperties() {
                     Number.isFinite(
                         price
                     )
-
                         ? price
-
                         : 0;
 
 
@@ -2621,7 +2869,9 @@ function filterProperties() {
 }
 
 
-/* SEARCH BUTTON */
+// ==========================================
+// SEARCH BUTTON
+// ==========================================
 
 document.getElementById(
     "filterButton"
@@ -2631,7 +2881,9 @@ document.getElementById(
 );
 
 
-/* ENTER SEARCH */
+// ==========================================
+// ENTER SEARCH
+// ==========================================
 
 document.getElementById(
     "searchBox"
@@ -2649,7 +2901,9 @@ document.getElementById(
 );
 
 
-/* RESET */
+// ==========================================
+// RESET
+// ==========================================
 
 document.getElementById(
     "resetButton"
@@ -2714,22 +2968,35 @@ document.getElementById(
 );
 
 
+// ==========================================
+// MAP SIZE
+// ==========================================
+
 setTimeout(
     function() {
 
         map.invalidateSize();
+
     },
     300
 );
+
+
+// ==========================================
+// MOBILE FILTER
+// ==========================================
+
 const mobileFilterToggle =
     document.getElementById(
         "mobileFilterToggle"
     );
 
+
 const sidebarContent =
     document.getElementById(
         "sidebarContent"
     );
+
 
 mobileFilterToggle.addEventListener(
     "click",
@@ -2739,26 +3006,35 @@ mobileFilterToggle.addEventListener(
             "mobile-open"
         );
 
+
         if (
             sidebarContent.classList.contains(
                 "mobile-open"
             )
         ) {
+
             mobileFilterToggle.textContent =
                 "✕ Close Filters";
+
         } else {
+
             mobileFilterToggle.textContent =
                 "🔍 Search Filters";
+
         }
+
 
         setTimeout(
             function () {
+
                 map.invalidateSize();
+
             },
             200
         );
     }
 );
+
 </script>
 
 </body>
