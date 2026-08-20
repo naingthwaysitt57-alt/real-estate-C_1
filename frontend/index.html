@@ -270,18 +270,10 @@
             flex: 1;
         }
 
-        .description {
-            margin-top: 10px;
-            padding: 10px;
-            background: #f9fafb;
-            border-radius: 7px;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
         .call-button,
         .details-button,
-        .share-button {
+        .share-button,
+        .direction-button {
             display: block;
             width: 100%;
             margin-top: 8px;
@@ -318,6 +310,14 @@
 
         .share-button:hover {
             background: #374151;
+        }
+
+        .direction-button {
+            background: #ea580c;
+        }
+
+        .direction-button:hover {
+            background: #c2410c;
         }
 
         .media-gallery {
@@ -508,7 +508,6 @@
             display: none;
         }
 
-
         @media (max-width: 800px) {
 
             #app {
@@ -635,15 +634,10 @@
                 font-size: 12px !important;
             }
 
-            .description {
-                padding: 7px !important;
-                margin-top: 6px !important;
-                font-size: 12px !important;
-            }
-
             .details-button,
             .call-button,
-            .share-button {
+            .share-button,
+            .direction-button {
                 display: block !important;
                 width: 100% !important;
                 padding: 9px 5px !important;
@@ -655,7 +649,6 @@
     </style>
 
 </head>
-
 
 <body>
 
@@ -682,13 +675,11 @@
                 placeholder="RE-0001..."
             >
 
-
             <label>Ward</label>
 
             <select id="wardFilter">
                 <option value="">All Wards</option>
             </select>
-
 
             <label>Property Type</label>
 
@@ -696,108 +687,48 @@
                 <option value="">All Types</option>
             </select>
 
-
             <label>Status</label>
 
             <select id="statusFilter">
 
-                <option value="">
-                    All Status
-                </option>
-
-                <option value="Available">
-                    Available
-                </option>
-
-                <option value="Reserved">
-                    Reserved
-                </option>
-
-                <option value="Sold">
-                    Sold
-                </option>
+                <option value="">All Status</option>
+                <option value="Available">Available</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Sold">Sold</option>
 
             </select>
 
-
             <label>Minimum Length (ft)</label>
-
-            <input
-                type="number"
-                id="minLength"
-                placeholder="e.g. 40"
-            >
-
+            <input type="number" id="minLength" placeholder="e.g. 40">
 
             <label>Maximum Length (ft)</label>
-
-            <input
-                type="number"
-                id="maxLength"
-                placeholder="e.g. 100"
-            >
-
+            <input type="number" id="maxLength" placeholder="e.g. 100">
 
             <label>Minimum Width (ft)</label>
-
-            <input
-                type="number"
-                id="minWidth"
-                placeholder="e.g. 20"
-            >
-
+            <input type="number" id="minWidth" placeholder="e.g. 20">
 
             <label>Maximum Width (ft)</label>
-
-            <input
-                type="number"
-                id="maxWidth"
-                placeholder="e.g. 60"
-            >
-
+            <input type="number" id="maxWidth" placeholder="e.g. 60">
 
             <label>Minimum Price</label>
-
-            <input
-                type="number"
-                id="minPrice"
-                placeholder="Min Price"
-            >
-
+            <input type="number" id="minPrice" placeholder="Min Price">
 
             <label>Maximum Price</label>
+            <input type="number" id="maxPrice" placeholder="Max Price">
 
-            <input
-                type="number"
-                id="maxPrice"
-                placeholder="Max Price"
-            >
-
-
-            <button
-                id="filterButton"
-                type="button"
-            >
+            <button id="filterButton" type="button">
                 Search
             </button>
 
-
-            <button
-                id="resetButton"
-                type="button"
-            >
+            <button id="resetButton" type="button">
                 Reset
             </button>
 
-
             <hr class="divider">
-
 
             <div class="result-header">
 
-                <h3>
-                    Properties
-                </h3>
+                <h3>Properties</h3>
 
                 <span id="resultCount">
                     0
@@ -805,13 +736,11 @@
 
             </div>
 
-
             <div id="propertyList"></div>
 
         </div>
 
     </div>
-
 
     <div id="map"></div>
 
@@ -822,10 +751,7 @@
 
     <div id="viewerType"></div>
 
-    <button
-        id="mediaClose"
-        type="button"
-    >
+    <button id="mediaClose" type="button">
         ✕
     </button>
 
@@ -856,12 +782,7 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 ></script>
 
-
 <script>
-
-// ==========================================
-// MAP
-// ==========================================
 
 const map =
     L.map("map")
@@ -870,10 +791,6 @@ const map =
         17
     );
 
-
-// ==========================================
-// BASEMAPS
-// ==========================================
 
 const osm =
     L.tileLayer(
@@ -891,17 +808,6 @@ const satellite =
         {
             maxZoom: 19,
             attribution: "Esri World Imagery"
-        }
-    );
-
-
-const satelliteLabels =
-    L.tileLayer(
-        "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-        {
-            maxZoom: 19,
-            pane: "overlayPane",
-            attribution: "Esri"
         }
     );
 
@@ -933,69 +839,48 @@ L.control.layers(
 // ==========================================
 
 const statusLegend =
-    L.control(
-        {
-            position: "bottomright"
-        }
-    );
+    L.control({
+        position: "bottomright"
+    });
 
 
 statusLegend.onAdd =
     function() {
 
         const div =
-            L.DomUtil.create(
-                "div"
-            );
-
+            L.DomUtil.create("div");
 
         div.id =
             "statusLegend";
 
-
         div.innerHTML = `
 
-            <h4>
-                Property Status
-            </h4>
+            <h4>Property Status</h4>
 
             <div>
-                <span
-                    class="legend-color available"
-                ></span>
+                <span class="legend-color available"></span>
                 Available
             </div>
 
             <div>
-                <span
-                    class="legend-color reserved"
-                ></span>
+                <span class="legend-color reserved"></span>
                 Reserved
             </div>
 
             <div>
-                <span
-                    class="legend-color sold"
-                ></span>
+                <span class="legend-color sold"></span>
                 Sold
             </div>
 
         `;
 
-
-        L.DomEvent.disableClickPropagation(
-            div
-        );
-
+        L.DomEvent.disableClickPropagation(div);
 
         return div;
-
     };
 
 
-statusLegend.addTo(
-    map
-);
+statusLegend.addTo(map);
 
 
 // ==========================================
@@ -1010,11 +895,8 @@ const API_URL =
 
 
 let allProperties = [];
-
 let propertyLayer = null;
-
 let viewerMedia = [];
-
 let viewerIndex = 0;
 
 
@@ -1028,16 +910,14 @@ const pageParams =
     );
 
 const sharedPropertyId =
-    pageParams.get(
-        "property"
-    );
+    pageParams.get("property");
 
 let sharedPropertyOpened =
     false;
 
 
 // ==========================================
-// SHARE PROPERTY FUNCTION
+// SHARE PROPERTY
 // ==========================================
 
 window.shareProperty =
@@ -1048,23 +928,17 @@ window.shareProperty =
                 encodedPropertyId
             );
 
-
         const shareURL =
             new URL(
                 window.location.href
             );
 
-
-        // Remove current filters / query values
         shareURL.search = "";
 
-
-        // Add selected property
         shareURL.searchParams.set(
             "property",
             propertyId
         );
-
 
         const shareData = {
 
@@ -1080,7 +954,6 @@ window.shareProperty =
         };
 
 
-        // Mobile native share
         if (navigator.share) {
 
             try {
@@ -1094,28 +967,19 @@ window.shareProperty =
             } catch (error) {
 
                 if (
-                    error.name ===
-                    "AbortError"
+                    error.name === "AbortError"
                 ) {
-
                     return;
                 }
-
-                console.error(
-                    "Native share failed:",
-                    error
-                );
             }
         }
 
 
-        // Desktop clipboard
         try {
 
             await navigator.clipboard.writeText(
                 shareURL.toString()
             );
-
 
             alert(
                 "Property link copied!\n\n" +
@@ -1128,9 +992,7 @@ window.shareProperty =
                 "Copy this property link:",
                 shareURL.toString()
             );
-
         }
-
     };
 
 
@@ -1157,14 +1019,11 @@ fetch(API_URL)
         allProperties =
             data.features || [];
 
-
         createFilterOptions();
-
 
         showProperties(
             allProperties
         );
-
     })
 
     .catch(error => {
@@ -1193,15 +1052,12 @@ function createFilterOptions() {
         )
     ];
 
-
     wards.sort();
-
 
     const wardFilter =
         document.getElementById(
             "wardFilter"
         );
-
 
     wards.forEach(ward => {
 
@@ -1233,15 +1089,12 @@ function createFilterOptions() {
         )
     ];
 
-
     types.sort();
-
 
     const typeFilter =
         document.getElementById(
             "typeFilter"
         );
-
 
     types.forEach(type => {
 
@@ -1264,7 +1117,7 @@ function createFilterOptions() {
 
 
 // ==========================================
-// PROPERTY MEDIA
+// MEDIA
 // ==========================================
 
 function getPropertyMedia(p) {
@@ -1277,7 +1130,6 @@ function getPropertyMedia(p) {
         return p.Media;
     }
 
-
     if (p.Photo_URL) {
 
         return [
@@ -1288,18 +1140,11 @@ function getPropertyMedia(p) {
         ];
     }
 
-
     return [];
 }
 
 
-// ==========================================
-// GALLERY
-// ==========================================
-
-function makeGalleryId(
-    propertyId
-) {
+function makeGalleryId(propertyId) {
 
     return (
         "gallery_" +
@@ -1318,9 +1163,7 @@ function createMediaElement(
     index
 ) {
 
-    if (
-        item.type === "photo"
-    ) {
+    if (item.type === "photo") {
 
         return `
             <img
@@ -1333,10 +1176,7 @@ function createMediaElement(
         `;
     }
 
-
-    if (
-        item.type === "video"
-    ) {
+    if (item.type === "video") {
 
         return `
             <video
@@ -1351,7 +1191,6 @@ function createMediaElement(
         `;
     }
 
-
     return "";
 }
 
@@ -1361,20 +1200,14 @@ function createGalleryHTML(
     media
 ) {
 
-    if (
-        !media ||
-        media.length === 0
-    ) {
-
+    if (!media || media.length === 0) {
         return "";
     }
-
 
     const galleryId =
         makeGalleryId(
             propertyId
         );
-
 
     return `
 
@@ -1396,48 +1229,30 @@ function createGalleryHTML(
 
             </div>
 
-
             <div class="gallery-controls">
 
                 <button
                     type="button"
-                    onclick="
-                        changeGalleryMedia(
-                            '${galleryId}',
-                            -1
-                        )
-                    "
+                    onclick="changeGalleryMedia('${galleryId}', -1)"
                 >
                     ◀ Previous
                 </button>
 
-
                 <button
                     type="button"
-                    onclick="
-                        openCurrentGalleryMedia(
-                            '${galleryId}'
-                        )
-                    "
+                    onclick="openCurrentGalleryMedia('${galleryId}')"
                 >
                     ⛶ Full Screen
                 </button>
 
-
                 <button
                     type="button"
-                    onclick="
-                        changeGalleryMedia(
-                            '${galleryId}',
-                            1
-                        )
-                    "
+                    onclick="changeGalleryMedia('${galleryId}', 1)"
                 >
                     Next ▶
                 </button>
 
             </div>
-
 
             <div class="gallery-count">
                 1 / ${media.length}
@@ -1455,14 +1270,9 @@ function findFeatureByGalleryId(
 
     return allProperties.find(
         feature =>
-
             makeGalleryId(
                 feature.properties.Property_ID
-            )
-
-            ===
-
-            galleryId
+            ) === galleryId
     );
 }
 
@@ -1475,28 +1285,23 @@ window.openCurrentGalleryMedia =
                 galleryId
             );
 
-
         if (!gallery) {
             return;
         }
-
 
         const feature =
             findFeatureByGalleryId(
                 galleryId
             );
 
-
         if (!feature) {
             return;
         }
-
 
         const index =
             Number(
                 gallery.dataset.index
             ) || 0;
-
 
         openMediaViewer(
             feature.properties.Property_ID,
@@ -1516,78 +1321,51 @@ window.changeGalleryMedia =
                 galleryId
             );
 
-
         if (!gallery) {
             return;
         }
-
 
         const feature =
             findFeatureByGalleryId(
                 galleryId
             );
 
-
         if (!feature) {
             return;
         }
 
-
         const p =
             feature.properties;
 
-
         const media =
-            getPropertyMedia(
-                p
-            );
+            getPropertyMedia(p);
 
-
-        if (
-            media.length === 0
-        ) {
-
+        if (media.length === 0) {
             return;
         }
-
 
         let index =
             Number(
                 gallery.dataset.index
             ) || 0;
 
+        index += direction;
 
-        index +=
-            direction;
-
-
-        if (
-            index < 0
-        ) {
-
-            index =
-                media.length - 1;
+        if (index < 0) {
+            index = media.length - 1;
         }
 
-
-        if (
-            index >= media.length
-        ) {
-
-            index =
-                0;
+        if (index >= media.length) {
+            index = 0;
         }
-
 
         gallery.dataset.index =
             index;
-
 
         const screen =
             gallery.querySelector(
                 ".gallery-screen"
             );
-
 
         screen.innerHTML =
             createMediaElement(
@@ -1596,14 +1374,11 @@ window.changeGalleryMedia =
                 index
             );
 
-
-        const count =
-            gallery.querySelector(
+        gallery
+            .querySelector(
                 ".gallery-count"
-            );
-
-
-        count.textContent =
+            )
+            .textContent =
             `${index + 1} / ${media.length}`;
     };
 
@@ -1614,45 +1389,27 @@ window.changeGalleryMedia =
 
 function getStatusColor(status) {
 
-    if (
-        status === "Reserved"
-    ) {
-
+    if (status === "Reserved") {
         return "#eab308";
     }
 
-
-    if (
-        status === "Sold"
-    ) {
-
+    if (status === "Sold") {
         return "#ef4444";
     }
-
 
     return "#22c55e";
 }
 
 
-function getStatusBadgeClass(
-    status
-) {
+function getStatusBadgeClass(status) {
 
-    if (
-        status === "Reserved"
-    ) {
-
+    if (status === "Reserved") {
         return "status-reserved";
     }
 
-
-    if (
-        status === "Sold"
-    ) {
-
+    if (status === "Sold") {
         return "status-sold";
     }
-
 
     return "status-available";
 }
@@ -1662,9 +1419,7 @@ function getStatusBadgeClass(
 // SHOW PROPERTIES
 // ==========================================
 
-function showProperties(
-    features
-) {
+function showProperties(features) {
 
     if (propertyLayer) {
 
@@ -1677,11 +1432,8 @@ function showProperties(
     propertyLayer =
         L.geoJSON(
             {
-                type:
-                    "FeatureCollection",
-
-                features:
-                    features
+                type: "FeatureCollection",
+                features: features
             },
 
             {
@@ -1694,21 +1446,11 @@ function showProperties(
                                 feature.properties.Status
                             );
 
-
                         return {
-
-                            color:
-                                color,
-
-                            weight:
-                                3,
-
-                            fillColor:
-                                color,
-
-                            fillOpacity:
-                                0.35
-
+                            color: color,
+                            weight: 3,
+                            fillColor: color,
+                            fillOpacity: 0.35
                         };
                     },
 
@@ -1723,9 +1465,7 @@ function showProperties(
                             feature.properties || {};
 
 
-                        if (
-                            p.Property_ID
-                        ) {
+                        if (p.Property_ID) {
 
                             layer.bindTooltip(
                                 p.Property_ID,
@@ -1740,10 +1480,7 @@ function showProperties(
 
 
                         const media =
-                            getPropertyMedia(
-                                p
-                            );
-
+                            getPropertyMedia(p);
 
                         const galleryHTML =
                             createGalleryHTML(
@@ -1790,14 +1527,37 @@ function showProperties(
                             <button
                                 class="share-button"
                                 type="button"
-                                onclick="
-                                    shareProperty(
-                                        '${encodedPropertyId}'
-                                    )
-                                "
+                                onclick="shareProperty('${encodedPropertyId}')"
                             >
                                 🔗 Share Property
                             </button>
+
+                        `;
+
+
+                        // ==================================
+                        // GET DIRECTIONS
+                        // ==================================
+
+                        const center =
+                            layer
+                                .getBounds()
+                                .getCenter();
+
+                        const directionURL =
+                            `https://www.google.com/maps/dir/?api=1&destination=${center.lat},${center.lng}`;
+
+
+                        const directionButton = `
+
+                            <a
+                                class="direction-button"
+                                href="${directionURL}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                📍 Get Directions
+                            </a>
 
                         `;
 
@@ -1866,7 +1626,6 @@ function showProperties(
 
                                     </div>
 
-
                                     <div class="popup-row">
 
                                         <div class="popup-label">
@@ -1878,7 +1637,6 @@ function showProperties(
                                         </div>
 
                                     </div>
-
 
                                     <div class="popup-row">
 
@@ -1900,6 +1658,8 @@ function showProperties(
 
                                 ${shareButton}
 
+                                ${directionButton}
+
                             </div>
 
                         `;
@@ -1912,18 +1672,10 @@ function showProperties(
                             }
                         );
                     }
-
             }
-
         )
-        .addTo(
-            map
-        );
+        .addTo(map);
 
-
-    // ======================================
-    // OPEN SHARED PROPERTY
-    // ======================================
 
     if (
         sharedPropertyId &&
@@ -1932,7 +1684,6 @@ function showProperties(
 
         let foundLayer =
             null;
-
 
         propertyLayer.eachLayer(
             function(layer) {
@@ -1953,7 +1704,6 @@ function showProperties(
                     foundLayer =
                         layer;
                 }
-
             }
         );
 
@@ -1963,35 +1713,22 @@ function showProperties(
             sharedPropertyOpened =
                 true;
 
-
             map.fitBounds(
                 foundLayer.getBounds(),
                 {
-                    padding:
-                        [80, 80],
-
-                    maxZoom:
-                        19
+                    padding: [80, 80],
+                    maxZoom: 19
                 }
             );
-
 
             foundLayer.setStyle(
                 {
-                    color:
-                        "#2563eb",
-
-                    weight:
-                        6,
-
-                    fillColor:
-                        "#60a5fa",
-
-                    fillOpacity:
-                        0.55
+                    color: "#2563eb",
+                    weight: 6,
+                    fillColor: "#60a5fa",
+                    fillOpacity: 0.55
                 }
             );
-
 
             setTimeout(
                 function() {
@@ -2001,12 +1738,9 @@ function showProperties(
                 },
                 500
             );
-
         }
 
-    }
-
-    else {
+    } else {
 
         if (
             propertyLayer
@@ -2017,15 +1751,11 @@ function showProperties(
             map.fitBounds(
                 propertyLayer.getBounds(),
                 {
-                    padding:
-                        [40,40]
+                    padding: [40,40]
                 }
             );
-
         }
-
     }
-
 
     updatePropertyList(
         features
@@ -2044,11 +1774,9 @@ map.on(
         const popupElement =
             event.popup.getElement();
 
-
         if (!popupElement) {
             return;
         }
-
 
         popupElement.addEventListener(
             "click",
@@ -2057,19 +1785,15 @@ map.on(
                 const target =
                     e.target;
 
-
                 if (
                     target &&
                     target.dataset &&
-                    target.dataset.openMedia
-                    ===
-                    "photo"
+                    target.dataset.openMedia === "photo"
                 ) {
 
                     e.preventDefault();
 
                     e.stopPropagation();
-
 
                     openMediaViewer(
                         target.dataset.propertyId,
@@ -2081,7 +1805,6 @@ map.on(
             }
         );
 
-
         popupElement.addEventListener(
             "dblclick",
             function(e) {
@@ -2089,19 +1812,15 @@ map.on(
                 const target =
                     e.target;
 
-
                 if (
                     target &&
                     target.dataset &&
-                    target.dataset.openMedia
-                    ===
-                    "video"
+                    target.dataset.openMedia === "video"
                 ) {
 
                     e.preventDefault();
 
                     e.stopPropagation();
-
 
                     openMediaViewer(
                         target.dataset.propertyId,
@@ -2120,33 +1839,25 @@ map.on(
 // PROPERTY LIST
 // ==========================================
 
-function updatePropertyList(
-    features
-) {
+function updatePropertyList(features) {
 
     const list =
         document.getElementById(
             "propertyList"
         );
 
-
     const count =
         document.getElementById(
             "resultCount"
         );
 
-
-    list.innerHTML =
-        "";
-
+    list.innerHTML = "";
 
     count.textContent =
         features.length;
 
 
-    if (
-        features.length === 0
-    ) {
+    if (features.length === 0) {
 
         list.innerHTML =
             "<p>No properties found.</p>";
@@ -2161,29 +1872,22 @@ function updatePropertyList(
             const p =
                 feature.properties || {};
 
-
             const card =
                 document.createElement(
                     "div"
                 );
 
-
             card.className =
                 "property-card";
 
-
             const media =
-                getPropertyMedia(
-                    p
-                );
-
+                getPropertyMedia(p);
 
             const firstPhoto =
                 media.find(
                     item =>
                         item.type === "photo"
                 );
-
 
             const thumbnail =
                 firstPhoto
@@ -2196,7 +1900,6 @@ function updatePropertyList(
                       `
 
                     : "";
-
 
             const statusClass =
                 getStatusBadgeClass(
@@ -2216,11 +1919,9 @@ function updatePropertyList(
 
                     ${
                         p.Price != null
-
                             ? Number(
                                 p.Price
                             ).toLocaleString()
-
                             : "-"
                     }
 
@@ -2240,54 +1941,36 @@ function updatePropertyList(
                 </p>
 
                 <p>
-
                     <b>Length:</b>
-
                     ${
                         p.Length_ft != null
-
                             ? `${p.Length_ft} ft`
-
                             : "-"
                     }
-
                 </p>
 
                 <p>
-
                     <b>Width:</b>
-
                     ${
                         p.Width_ft != null
-
                             ? `${p.Width_ft} ft`
-
                             : "-"
                     }
-
                 </p>
 
                 <p>
-
                     <b>Size:</b>
-
                     ${
                         p.Length_ft != null &&
                         p.Width_ft != null
-
                             ? `${p.Length_ft} ft × ${p.Width_ft} ft`
-
                             : "-"
                     }
-
                 </p>
 
                 <p>
-
                     <b>Ward:</b>
-
                     ${p.Ward || "-"}
-
                 </p>
 
             `;
@@ -2312,14 +1995,10 @@ function updatePropertyList(
                                 map.fitBounds(
                                     layer.getBounds(),
                                     {
-                                        padding:
-                                            [80,80],
-
-                                        maxZoom:
-                                            19
+                                        padding: [80,80],
+                                        maxZoom: 19
                                     }
                                 );
-
 
                                 layer.openPopup();
                             }
@@ -2332,7 +2011,6 @@ function updatePropertyList(
             list.appendChild(
                 card
             );
-
         }
     );
 }
@@ -2355,37 +2033,26 @@ function openMediaViewer(
                 propertyId
         );
 
-
     if (!feature) {
         return;
     }
-
 
     viewerMedia =
         getPropertyMedia(
             feature.properties
         );
 
-
-    if (
-        viewerMedia.length === 0
-    ) {
-
+    if (viewerMedia.length === 0) {
         return;
     }
 
-
     viewerIndex =
-        Number(
-            startIndex
-        ) || 0;
-
+        Number(startIndex) || 0;
 
     document.getElementById(
         "mediaViewer"
     ).style.display =
         "flex";
-
 
     showViewerMedia();
 }
@@ -2397,19 +2064,12 @@ window.openMediaViewer =
 
 function showViewerMedia() {
 
-    if (
-        viewerMedia.length === 0
-    ) {
-
+    if (viewerMedia.length === 0) {
         return;
     }
 
-
     const item =
-        viewerMedia[
-            viewerIndex
-        ];
-
+        viewerMedia[viewerIndex];
 
     const content =
         document.getElementById(
@@ -2417,9 +2077,7 @@ function showViewerMedia() {
         );
 
 
-    if (
-        item.type === "photo"
-    ) {
+    if (item.type === "photo") {
 
         content.innerHTML = `
 
@@ -2430,13 +2088,11 @@ function showViewerMedia() {
 
         `;
 
-
         document.getElementById(
             "viewerType"
         ).textContent =
             "📷 Photo";
     }
-
 
     else if (
         item.type === "video"
@@ -2452,7 +2108,6 @@ function showViewerMedia() {
             </video>
 
         `;
-
 
         document.getElementById(
             "viewerType"
@@ -2472,16 +2127,13 @@ function viewerNext() {
 
     viewerIndex++;
 
-
     if (
         viewerIndex >=
         viewerMedia.length
     ) {
 
-        viewerIndex =
-            0;
+        viewerIndex = 0;
     }
-
 
     showViewerMedia();
 }
@@ -2491,15 +2143,11 @@ function viewerPrevious() {
 
     viewerIndex--;
 
-
-    if (
-        viewerIndex < 0
-    ) {
+    if (viewerIndex < 0) {
 
         viewerIndex =
             viewerMedia.length - 1;
     }
-
 
     showViewerMedia();
 }
@@ -2511,7 +2159,6 @@ function closeMediaViewer() {
         "mediaViewer"
     ).style.display =
         "none";
-
 
     document.getElementById(
         "mediaViewerContent"
@@ -2551,8 +2198,7 @@ document.getElementById(
     function(e) {
 
         if (
-            e.target.id ===
-            "mediaViewer"
+            e.target.id === "mediaViewer"
         ) {
 
             closeMediaViewer();
@@ -2570,33 +2216,23 @@ document.addEventListener(
                 "mediaViewer"
             );
 
-
         if (
-            viewer.style.display !==
-            "flex"
+            viewer.style.display !== "flex"
         ) {
-
             return;
         }
 
-
-        if (
-            e.key === "Escape"
-        ) {
+        if (e.key === "Escape") {
 
             closeMediaViewer();
-        }
 
-
-        else if (
+        } else if (
             e.key === "ArrowRight"
         ) {
 
             viewerNext();
-        }
 
-
-        else if (
+        } else if (
             e.key === "ArrowLeft"
         ) {
 
@@ -2614,83 +2250,54 @@ function filterProperties() {
 
     const search =
         document
-            .getElementById(
-                "searchBox"
-            )
+            .getElementById("searchBox")
             .value
             .trim()
             .toLowerCase();
 
-
     const ward =
         document
-            .getElementById(
-                "wardFilter"
-            )
+            .getElementById("wardFilter")
             .value;
-
 
     const type =
         document
-            .getElementById(
-                "typeFilter"
-            )
+            .getElementById("typeFilter")
             .value;
-
 
     const status =
         document
-            .getElementById(
-                "statusFilter"
-            )
+            .getElementById("statusFilter")
             .value;
-
 
     const minLengthValue =
         document
-            .getElementById(
-                "minLength"
-            )
+            .getElementById("minLength")
             .value;
-
 
     const maxLengthValue =
         document
-            .getElementById(
-                "maxLength"
-            )
+            .getElementById("maxLength")
             .value;
-
 
     const minWidthValue =
         document
-            .getElementById(
-                "minWidth"
-            )
+            .getElementById("minWidth")
             .value;
-
 
     const maxWidthValue =
         document
-            .getElementById(
-                "maxWidth"
-            )
+            .getElementById("maxWidth")
             .value;
-
 
     const minPriceValue =
         document
-            .getElementById(
-                "minPrice"
-            )
+            .getElementById("minPrice")
             .value;
-
 
     const maxPriceValue =
         document
-            .getElementById(
-                "maxPrice"
-            )
+            .getElementById("maxPrice")
             .value;
 
 
@@ -2699,30 +2306,25 @@ function filterProperties() {
             ? Number(minLengthValue)
             : 0;
 
-
     const maxLength =
         maxLengthValue !== ""
             ? Number(maxLengthValue)
             : Infinity;
-
 
     const minWidth =
         minWidthValue !== ""
             ? Number(minWidthValue)
             : 0;
 
-
     const maxWidth =
         maxWidthValue !== ""
             ? Number(maxWidthValue)
             : Infinity;
 
-
     const minPrice =
         minPriceValue !== ""
             ? Number(minPriceValue)
             : 0;
-
 
     const maxPrice =
         maxPriceValue !== ""
@@ -2737,50 +2339,35 @@ function filterProperties() {
                 const p =
                     feature.properties || {};
 
-
                 const searchMatch =
                     !search
-
                     ||
-
                     String(
                         p.Property_ID || ""
                     )
                     .toLowerCase()
-                    .includes(
-                        search
-                    )
-
+                    .includes(search)
                     ||
-
                     String(
                         p.Title || ""
                     )
                     .toLowerCase()
-                    .includes(
-                        search
-                    )
-
+                    .includes(search)
                     ||
-
                     String(
                         p.Address || ""
                     )
                     .toLowerCase()
-                    .includes(
-                        search
-                    );
+                    .includes(search);
 
 
                 const wardMatch =
                     !ward ||
                     p.Ward === ward;
 
-
                 const typeMatch =
                     !type ||
                     p.Property_Type === type;
-
 
                 const statusMatch =
                     !status ||
@@ -2788,18 +2375,12 @@ function filterProperties() {
 
 
                 const price =
-                    Number(
-                        p.Price
-                    );
-
+                    Number(p.Price);
 
                 const normalizedPrice =
-                    Number.isFinite(
-                        price
-                    )
+                    Number.isFinite(price)
                         ? price
                         : 0;
-
 
                 const priceMatch =
                     normalizedPrice >= minPrice &&
@@ -2807,23 +2388,13 @@ function filterProperties() {
 
 
                 const length =
-                    Number(
-                        p.Length_ft
-                    );
-
+                    Number(p.Length_ft);
 
                 const width =
-                    Number(
-                        p.Width_ft
-                    );
+                    Number(p.Width_ft);
 
-
-                let lengthMatch =
-                    true;
-
-
-                let widthMatch =
-                    true;
+                let lengthMatch = true;
+                let widthMatch = true;
 
 
                 if (
@@ -2869,10 +2440,6 @@ function filterProperties() {
 }
 
 
-// ==========================================
-// SEARCH BUTTON
-// ==========================================
-
 document.getElementById(
     "filterButton"
 ).addEventListener(
@@ -2880,10 +2447,6 @@ document.getElementById(
     filterProperties
 );
 
-
-// ==========================================
-// ENTER SEARCH
-// ==========================================
 
 document.getElementById(
     "searchBox"
@@ -2901,65 +2464,22 @@ document.getElementById(
 );
 
 
-// ==========================================
-// RESET
-// ==========================================
-
 document.getElementById(
     "resetButton"
 ).addEventListener(
     "click",
     function() {
 
-        document.getElementById(
-            "searchBox"
-        ).value = "";
-
-
-        document.getElementById(
-            "wardFilter"
-        ).value = "";
-
-
-        document.getElementById(
-            "typeFilter"
-        ).value = "";
-
-
-        document.getElementById(
-            "statusFilter"
-        ).value = "";
-
-
-        document.getElementById(
-            "minLength"
-        ).value = "";
-
-
-        document.getElementById(
-            "maxLength"
-        ).value = "";
-
-
-        document.getElementById(
-            "minWidth"
-        ).value = "";
-
-
-        document.getElementById(
-            "maxWidth"
-        ).value = "";
-
-
-        document.getElementById(
-            "minPrice"
-        ).value = "";
-
-
-        document.getElementById(
-            "maxPrice"
-        ).value = "";
-
+        document.getElementById("searchBox").value = "";
+        document.getElementById("wardFilter").value = "";
+        document.getElementById("typeFilter").value = "";
+        document.getElementById("statusFilter").value = "";
+        document.getElementById("minLength").value = "";
+        document.getElementById("maxLength").value = "";
+        document.getElementById("minWidth").value = "";
+        document.getElementById("maxWidth").value = "";
+        document.getElementById("minPrice").value = "";
+        document.getElementById("maxPrice").value = "";
 
         showProperties(
             allProperties
@@ -2967,10 +2487,6 @@ document.getElementById(
     }
 );
 
-
-// ==========================================
-// MAP SIZE
-// ==========================================
 
 setTimeout(
     function() {
@@ -2991,7 +2507,6 @@ const mobileFilterToggle =
         "mobileFilterToggle"
     );
 
-
 const sidebarContent =
     document.getElementById(
         "sidebarContent"
@@ -3000,12 +2515,11 @@ const sidebarContent =
 
 mobileFilterToggle.addEventListener(
     "click",
-    function () {
+    function() {
 
         sidebarContent.classList.toggle(
             "mobile-open"
         );
-
 
         if (
             sidebarContent.classList.contains(
@@ -3020,12 +2534,10 @@ mobileFilterToggle.addEventListener(
 
             mobileFilterToggle.textContent =
                 "🔍 Search Filters";
-
         }
 
-
         setTimeout(
-            function () {
+            function() {
 
                 map.invalidateSize();
 
